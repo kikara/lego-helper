@@ -37,6 +37,8 @@ const artifactsDir = path.join(root, 'tests', 'artifacts');
 const librarySource = path.join(root, 'public', 'data', 'models.json');
 
 const library = JSON.parse(await readFile(librarySource, 'utf8'));
+const inventorySource = path.join(root, 'public', 'data', 'inventory.json');
+const inventory = JSON.parse(await readFile(inventorySource, 'utf8'));
 const modelsById = new Map(library.models.map((model) => [model.id, model]));
 const validations = new Map(library.models.map((model) => [model.id, validateModel(model)]));
 
@@ -1024,6 +1026,585 @@ try {
   await studio.close();
 
   // --------------------------------------------------------------------------
+  section('8b. Инвентарь набора LEGO Education WeDo 2.0 (45300)');
+  const inventoryPage = await desktopContext.newPage();
+  attachDiagnostics(inventoryPage, 'desktop-inventory');
+  inventoryPage.setDefaultTimeout(15000);
+  await inventoryPage.goto(`${baseUrl}/#/`, { waitUntil: 'networkidle' });
+  await inventoryPage.waitForSelector('.inventory-promo');
+  await inventoryPage.locator('.inventory-promo').click();
+  await inventoryPage.waitForFunction(() => location.hash === '#/inventory');
+  await inventoryPage.waitForSelector('.inventory-row');
+  await inventoryPage.waitForSelector('.electronic-card');
+  check(new URL(inventoryPage.url()).hash === '#/inventory', 'Каталог: баннер «Инвентарь набора» открывает страницу 45300');
+  await noHorizontalOverflow(inventoryPage, 'Инвентарь desktop');
+  const inventoryState = await inventoryPage.evaluate(() => {
+    const rows = [...document.querySelectorAll('.inventory-row')].map((row) => ({
+      partNumber: row.dataset.partNumber,
+      colorId: row.dataset.colorId,
+      category: row.dataset.category,
+      kind: row.dataset.kind,
+      electronic: row.dataset.electronic === 'true',
+      quantity: Number(row.dataset.quantity),
+      spareQuantity: Number(row.dataset.spareQuantity),
+      text: row.textContent.replace(/\s+/g, ' ').trim()
+    }));
+    return {
+      title: document.querySelector('#inventory-title')?.textContent?.replace(/\s+/g, ' ').trim(),
+      stats: [...document.querySelectorAll('.inventory-stat b')].map((el) => el.textContent.trim()),
+      electronics: [...document.querySelectorAll('.electronic-card')].map((card) => card.textContent.replace(/\s+/g, ' ').trim()),
+      rows,
+      result: document.querySelector('.inventory-result')?.textContent?.trim(),
+      source: document.querySelector('.inventory-source')?.textContent?.replace(/\s+/g, ' ').trim(),
+      sourceHref: document.querySelector('.inventory-source a')?.getAttribute('href'),
+      categoryOptions: document.querySelectorAll('#inventory-category option').length,
+      colorOptions: document.querySelectorAll('#inventory-color option').length,
+      validationNote: document.querySelector('.inventory-validation-note')?.textContent?.trim()
+    };
+  });
+  check(inventoryState.title.includes('WeDo 2.0') && inventoryState.title.includes('45300'), 'Инвентарь: заголовок называет набор 45300', inventoryState.title);
+  check(inventoryState.stats.join('|') === '280|4|108|6', 'Инвентарь: сводка 280 деталей, 4 модуля, 108 позиций, 6 запасных', inventoryState.stats.join('|'));
+  check(inventoryState.rows.length === inventory.parts.length && inventoryState.rows.length === 108, 'Инвентарь: показаны все 108 позиций из JSON', `строк ${inventoryState.rows.length}`);
+  const regularQty = inventoryState.rows.reduce((sum, row) => sum + row.quantity, 0);
+  const spareQty = inventoryState.rows.reduce((sum, row) => sum + row.spareQuantity, 0);
+  check(regularQty === 284 && spareQty === 6, 'Инвентарь: 284 предмета основного комплекта и 6 запасных', `${regularQty} + ${spareQty}`);
+  check(inventoryState.rows.filter((row) => row.electronic).length === 4, 'Инвентарь: в списке ровно 4 электронных позиции');
+  check(
+    ['19071', '20841', '20844', '21980'].every((partNumber) =>
+      inventoryState.electronics.some((card) => card.includes(partNumber) && card.includes('×1'))
+    ),
+    'Инвентарь: блок электроники показывает хаб, мотор, датчик наклона и датчик движения'
+  );
+  check(
+    inventoryState.electronics.some((card) => card.includes('Смарт-хаб WeDo 2.0')) &&
+      inventoryState.electronics.some((card) => card.includes('Датчик движения WeDo 2.0')),
+    'Инвентарь: электроника подписана по-русски'
+  );
+  check(
+    inventoryState.source.includes('Rebrickable') && inventoryState.source.includes('2026-12-19') && inventoryState.sourceHref === inventory.source.setUrl,
+    'Инвентарь: указан источник и дата снимка',
+    inventoryState.source
+  );
+  check(inventoryState.categoryOptions === 31 && inventoryState.colorOptions === 20, 'Инвентарь: фильтры содержат 30 категорий и 19 цветов плюс «все»', `${inventoryState.categoryOptions} / ${inventoryState.colorOptions}`);
+  check(inventoryState.result.startsWith('Показаны все 108'), 'Инвентарь: строка результата сообщает обо всех позициях', inventoryState.result);
+  check(inventoryState.validationNote?.includes('совпадают с источником'), 'Инвентарь: показано сообщение о проверке данных');
+
+  // Поиск по номеру.
+  await inventoryPage.fill('#inventory-search', '19071');
+  await inventoryPage.waitForFunction(() => document.querySelectorAll('.inventory-row:not([hidden])').length === 1);
+  const searchState = await inventoryPage.evaluate(() => {
+    const visible = [...document.querySelectorAll('.inventory-row:not([hidden])')];
+    return {
+      count: visible.length,
+      part: visible[0]?.dataset.partNumber,
+      text: visible[0]?.textContent.replace(/\s+/g, ' ').trim(),
+      result: document.querySelector('.inventory-result')?.textContent?.trim(),
+      resetDisabled: document.querySelector('[data-action="reset-filters"]')?.disabled
+    };
+  });
+  check(searchState.count === 1 && searchState.part === '19071' && searchState.text.includes('Hub, We-Do'), 'Инвентарь: поиск по номеру 19071 находит смарт-хаб', searchState.text);
+  check(searchState.result.includes('1 из 108') && searchState.resetDisabled === false, 'Инвентарь: результат поиска и кнопка сброса обновлены', searchState.result);
+
+  // Сброс и фильтр по категории «Электроника».
+  await inventoryPage.locator('[data-action="reset-filters"]').click();
+  await inventoryPage.waitForFunction(() => document.querySelectorAll('.inventory-row:not([hidden])').length === 108);
+  check((await inventoryPage.inputValue('#inventory-search')) === '', 'Инвентарь: сброс очищает поиск');
+  await inventoryPage.selectOption('#inventory-category', 'Electronics');
+  await inventoryPage.waitForFunction(() => document.querySelectorAll('.inventory-row:not([hidden])').length === 4);
+  const categoryState = await inventoryPage.evaluate(() => {
+    const visible = [...document.querySelectorAll('.inventory-row:not([hidden])')];
+    return {
+      count: visible.length,
+      allElectronic: visible.every((row) => row.dataset.electronic === 'true'),
+      result: document.querySelector('.inventory-result')?.textContent?.trim()
+    };
+  });
+  check(categoryState.count === 4 && categoryState.allElectronic, 'Инвентарь: фильтр «Электроника» оставляет 4 модуля');
+  check(categoryState.result.includes('4 из 108') && categoryState.result.includes('4 детали'), 'Инвентарь: фильтр по категории пересчитывает количество', categoryState.result);
+
+  // Сброс, фильтр по цвету White (id 15).
+  await inventoryPage.locator('[data-action="reset-filters"]').click();
+  await inventoryPage.selectOption('#inventory-color', '15');
+  const expectedWhite = inventory.parts.filter((item) => String(item.color.id) === '15').length;
+  await inventoryPage.waitForFunction((count) => document.querySelectorAll('.inventory-row:not([hidden])').length === count, expectedWhite);
+  const colorState = await inventoryPage.evaluate(() => {
+    const visible = [...document.querySelectorAll('.inventory-row:not([hidden])')];
+    return { count: visible.length, allWhite: visible.every((row) => row.dataset.colorId === '15') };
+  });
+  check(colorState.count === expectedWhite && colorState.allWhite, `Инвентарь: фильтр «Белый» оставляет ${expectedWhite} позиций`, `строк ${colorState.count}`);
+
+  // Сброс, фильтр по типу «Электроника», затем пустой результат.
+  await inventoryPage.locator('[data-action="reset-filters"]').click();
+  await inventoryPage.selectOption('#inventory-kind', 'electronic');
+  await inventoryPage.waitForFunction(() => document.querySelectorAll('.inventory-row:not([hidden])').length === 4);
+  check(true, 'Инвентарь: фильтр по типу «Только электроника» оставляет 4 позиции');
+  await inventoryPage.selectOption('#inventory-kind', '');
+  await inventoryPage.fill('#inventory-search', 'нет такой детали');
+  await inventoryPage.waitForFunction(() => document.querySelector('.inventory-empty') && !document.querySelector('.inventory-empty').hidden);
+  const emptyState = await inventoryPage.evaluate(() => ({
+    visibleRows: document.querySelectorAll('.inventory-row:not([hidden])').length,
+    listHidden: document.querySelector('.inventory-list')?.hidden,
+    emptyText: document.querySelector('.inventory-empty')?.textContent?.replace(/\s+/g, ' ').trim(),
+    result: document.querySelector('.inventory-result')?.textContent?.trim()
+  }));
+  check(
+    emptyState.visibleRows === 0 && emptyState.listHidden && emptyState.emptyText.includes('Ничего не нашлось'),
+    'Инвентарь: пустой результат показывает заглушку',
+    emptyState.emptyText
+  );
+  check(emptyState.result.includes('0 из 108'), 'Инвентарь: при пустом результате счётчик показывает 0 из 108', emptyState.result);
+  await inventoryPage.locator('[data-action="reset-filters"]').click();
+  await inventoryPage.waitForFunction(() => document.querySelectorAll('.inventory-row:not([hidden])').length === 108);
+  check(!(await inventoryPage.locator('[data-action="reset-filters"]').isEnabled()), 'Инвентарь: без фильтров кнопка сброса недоступна');
+  await inventoryPage.evaluate(() => window.scrollTo(0, 0));
+  await inventoryPage.waitForTimeout(250);
+  await savePng(inventoryPage, '22-inventory-desktop.png');
+  await inventoryPage.locator('#inventory-parts-title').scrollIntoViewIfNeeded();
+  await inventoryPage.waitForTimeout(250);
+  await savePng(inventoryPage, '23-inventory-parts-desktop.png');
+  await inventoryPage.close();
+
+  // Мобильный вид инвентаря.
+  const inventoryMobileContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true
+  });
+  const inventoryMobile = await inventoryMobileContext.newPage();
+  attachDiagnostics(inventoryMobile, 'mobile-inventory');
+  await inventoryMobile.goto(`${baseUrl}/#/inventory`, { waitUntil: 'networkidle' });
+  await inventoryMobile.waitForSelector('.inventory-row');
+  await inventoryMobile.waitForSelector('.electronic-card');
+  await noHorizontalOverflow(inventoryMobile, 'Инвентарь mobile');
+  const mobileInventoryState = await inventoryMobile.evaluate(() => ({
+    rows: document.querySelectorAll('.inventory-row').length,
+    electronics: document.querySelectorAll('.electronic-card').length,
+    optionalHidden: [...document.querySelectorAll('.nav-link--optional')].every((el) => getComputedStyle(el).display === 'none'),
+    firstRowRight: document.querySelector('.inventory-row')?.getBoundingClientRect().right,
+    viewport: window.innerWidth,
+    toolbarWidth: document.querySelector('.inventory-toolbar')?.getBoundingClientRect().width
+  }));
+  check(
+    mobileInventoryState.rows === 108 && mobileInventoryState.electronics === 4 && mobileInventoryState.firstRowRight <= mobileInventoryState.viewport + 1,
+    'Mobile: инвентарь показывает все позиции и электронику без горизонтальной прокрутки',
+    JSON.stringify(mobileInventoryState)
+  );
+  check(mobileInventoryState.optionalHidden && mobileInventoryState.toolbarWidth <= mobileInventoryState.viewport, 'Mobile: второстепенные ссылки шапки скрыты, фильтры помещаются в экран');
+  await inventoryMobile.locator('#inventory-search').fill('3001');
+  await inventoryMobile.waitForFunction(() => document.querySelectorAll('.inventory-row:not([hidden])').length === 2);
+  check(true, 'Mobile: поиск по номеру 3001 находит два цвета кирпича 2×4');
+  await inventoryMobile.locator('[data-action="reset-filters"]').tap();
+  await inventoryMobile.waitForFunction(() => document.querySelectorAll('.inventory-row:not([hidden])').length === 108);
+  await inventoryMobile.evaluate(() => window.scrollTo(0, 0));
+  await inventoryMobile.waitForTimeout(250);
+  await savePng(inventoryMobile, '24-inventory-mobile.png');
+  await inventoryMobile.close();
+  await inventoryMobileContext.close();
+
+  // --------------------------------------------------------------------------
+  section('8c. Мастер: палитра набора 45300, поворот, превью, экспорт и повторное открытие');
+  const studioInv = await desktopContext.newPage();
+  attachDiagnostics(studioInv, 'desktop-studio-inventory');
+  studioInv.setDefaultTimeout(15000);
+  await studioInv.goto(`${baseUrl}/#/studio`, { waitUntil: 'networkidle' });
+  await studioInv.evaluate(() => localStorage.clear());
+  await studioInv.reload({ waitUntil: 'networkidle' });
+  await studioInv.waitForSelector('.studio-grid .studio-cell');
+  await studioInv.fill('#studio-name', 'Тестовая модель 45300');
+  await studioInv.locator('[data-brush-mode="inventory"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 104);
+  const paletteState = await studioInv.evaluate(() => {
+    const options = [...document.querySelectorAll('.studio-part-option')];
+    const ids = options.map((option) => option.dataset.inventoryPart);
+    const electronicsIds = ['19071-white', '21980-white', '20841-white', '20844-white'];
+    return {
+      count: options.length,
+      ids,
+      hasStorage: ['54572-white', '54190-trans-clear', '900581-blue'].some((id) => ids.includes(id)),
+      hasSticker: ids.includes('45300-no-color-any-color'),
+      hasAllElectronics: electronicsIds.every((id) => ids.includes(id)),
+      electronicsCount: options.filter((option) => option.dataset.colorId === '15' && option.classList.contains('is-active')).length,
+      option3001: options.find((option) => option.dataset.inventoryPart === '3001-bright-light-orange')?.textContent.replace(/\s+/g, ' ').trim(),
+      result: document.querySelector('.js-inventory-result')?.textContent?.trim(),
+      categoryOptions: document.querySelectorAll('#studio-inventory-category option').length,
+      tabs: [...document.querySelectorAll('[data-brush-mode]')].map((tab) => tab.textContent.replace(/\s+/g, ' ').trim()),
+      inventoryTabActive: document.querySelector('[data-brush-mode="inventory"]')?.classList.contains('is-active'),
+      searchVisible: Boolean(document.querySelector('#studio-inventory-search')?.offsetWidth)
+    };
+  });
+  check(
+    paletteState.count === 104 && paletteState.ids.length === 104 && new Set(paletteState.ids).size === 104,
+    'Палитра 45300: в мастере доступны все 104 позиции для сборки',
+    `показано ${paletteState.count}`
+  );
+  check(
+    !paletteState.hasStorage && !paletteState.hasSticker && paletteState.hasAllElectronics,
+    'Палитра 45300: хранение и наклейки исключены, 4 электронных модуля включены'
+  );
+  check(
+    paletteState.option3001?.includes('Brick 2 x 4') && paletteState.option3001.includes('×4') && paletteState.option3001.includes('Светло-оранжевый'),
+    'Палитра 45300: у детали 3001 видны название, цвет и количество ×4',
+    paletteState.option3001
+  );
+  check(
+    paletteState.result.includes('104') && paletteState.result.includes('280') && paletteState.categoryOptions === 29,
+    'Палитра 45300: сводка 104 позиции / 280 шт. и 28 категорий сборки',
+    `${paletteState.result} · категорий: ${paletteState.categoryOptions - 1}`
+  );
+  check(
+    paletteState.inventoryTabActive && paletteState.searchVisible && paletteState.tabs.some((label) => label.startsWith('Набор 45300')),
+    'Палитра 45300: вкладка активна, поиск виден, свободный кирпич остаётся доступен',
+    paletteState.tabs.join(' | ')
+  );
+
+  // Поиск: е/ё, русские названия, категория и пустой результат.
+  await studioInv.fill('#studio-inventory-search', 'черный');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length > 0 && document.querySelectorAll('.studio-part-option').length < 104);
+  const blackE = await studioInv.evaluate(() => [...document.querySelectorAll('.studio-part-option')].map((option) => option.dataset.inventoryPart).sort());
+  await studioInv.fill('#studio-inventory-search', 'чёрный');
+  await studioInv.waitForFunction(
+    (expected) => {
+      const ids = [...document.querySelectorAll('.studio-part-option')].map((option) => option.dataset.inventoryPart).sort();
+      return ids.length === expected.length && ids.every((id, index) => id === expected[index]);
+    },
+    blackE
+  );
+  const blackYo = await studioInv.evaluate(() => [...document.querySelectorAll('.studio-part-option')].map((option) => option.dataset.inventoryPart).sort());
+  check(blackE.length > 0 && JSON.stringify(blackE) === JSON.stringify(blackYo), 'Палитра 45300: поиск «черный» и «чёрный» даёт одинаковый результат', `${blackE.length} позиций`);
+  await studioInv.fill('#studio-inventory-search', 'веревка');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 1);
+  const ropeNoYo = await studioInv.locator('.studio-part-option').first().getAttribute('data-inventory-part');
+  await studioInv.fill('#studio-inventory-search', 'верёвка');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 1);
+  check(ropeNoYo === '23241-black' && (await studioInv.locator('.studio-part-option').first().getAttribute('data-inventory-part')) === '23241-black', 'Палитра 45300: поиск «веревка»/«верёвка» находит деталь 23241');
+  await studioInv.fill('#studio-inventory-search', 'датчик движения');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 1);
+  const motionText = (await studioInv.locator('.studio-part-option').first().innerText()).replace(/\s+/g, ' ').trim();
+  check(motionText.includes('Датчик движения WeDo 2.0') && motionText.includes('20844') && motionText.includes('×1'), 'Палитра 45300: поиск «датчик движения» находит электронный модуль 20844', motionText);
+  await studioInv.fill('#studio-inventory-search', 'хранение');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 0 && document.querySelector('.js-inventory-empty') && !document.querySelector('.js-inventory-empty').hidden);
+  check(true, 'Палитра 45300: запрос «хранение» не находит деталей — хранение и наклейки не участвуют в сборке');
+  await studioInv.fill('#studio-inventory-search', '');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 104);
+  await studioInv.selectOption('#studio-inventory-category', 'Electronics');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 4);
+  const electronicsPaletteIds = await studioInv.evaluate(() => [...document.querySelectorAll('.studio-part-option')].map((option) => option.dataset.inventoryPart).sort());
+  check(
+    JSON.stringify(electronicsPaletteIds) === JSON.stringify(['19071-white', '20841-white', '20844-white', '21980-white']),
+    'Палитра 45300: категория «Электроника» оставляет 4 модуля',
+    electronicsPaletteIds.join(', ')
+  );
+  await studioInv.selectOption('#studio-inventory-category', '');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 104);
+
+  // Сетка 16×16, основа, кирпич 3001, поворот, электроника, длинная пластина и второй уровень.
+  await studioInv.selectOption('#studio-width', '16');
+  await studioInv.selectOption('#studio-depth', '16');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-grid .studio-cell').length === 256);
+  check(true, 'Мастер 45300: доступна сетка 16×16 для длинных деталей набора');
+  await studioInv.locator('.studio-cell[data-x="0"][data-z="0"]').click();
+  await studioInv.waitForFunction(() => document.querySelector('.js-layer-label')?.textContent?.includes('Уровень 1'));
+  await studioInv.fill('#studio-inventory-search', '3001');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 2);
+  await studioInv.locator('[data-inventory-part="3001-bright-light-orange"]').click();
+  const brushBeforePlace = (await studioInv.locator('.brush-preview').innerText()).replace(/\s+/g, ' ').trim();
+  check(
+    brushBeforePlace.includes('Brick 2 x 4') && brushBeforePlace.includes('2×4') && brushBeforePlace.includes('поворот 0°') && brushBeforePlace.includes('в наборе ×4'),
+    'Мастер 45300: выбранная деталь 3001 показывает размер, цвет, поворот и количество',
+    brushBeforePlace
+  );
+  await studioInv.locator('.studio-cell[data-x="2"][data-z="2"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 2);
+  const afterFirstInv = await studioInv.evaluate(() => {
+    const row = [...document.querySelectorAll('.studio-brick-row')].find((item) => item.dataset.partId === '3001-bright-light-orange');
+    const option = document.querySelector('[data-inventory-part="3001-bright-light-orange"]');
+    return {
+      rowText: row?.textContent.replace(/\s+/g, ' ').trim(),
+      used: option?.dataset.used,
+      remaining: option?.dataset.remaining,
+      optionText: option?.textContent.replace(/\s+/g, ' ').trim(),
+      overlay: Boolean(document.querySelector('.studio-grid-brick[data-part-id="3001-bright-light-orange"]'))
+    };
+  });
+  check(
+    afterFirstInv.rowText?.includes('Brick 2 x 4') && afterFirstInv.rowText.includes('№ 3001') && afterFirstInv.rowText.includes('поворот 0°') && afterFirstInv.overlay,
+    'Мастер 45300: кирпич 3001 поставлен на сетку с номером и ориентацией',
+    afterFirstInv.rowText
+  );
+  check(
+    afterFirstInv.used === '1' && afterFirstInv.remaining === '3' && afterFirstInv.optionText.includes('использовано 1') && afterFirstInv.optionText.includes('осталось 3'),
+    'Мастер 45300: количество в палитре обновлено после установки (использовано 1 из 4)',
+    afterFirstInv.optionText
+  );
+  await studioInv.locator('#studio-part-rotate').click();
+  const brushRotated = (await studioInv.locator('.brush-preview').innerText()).replace(/\s+/g, ' ').trim();
+  check(
+    brushRotated.includes('4×2') && brushRotated.includes('поворот 90°') && (await studioInv.locator('.js-rotation-label').innerText()).trim() === '90°',
+    'Мастер 45300: поворот детали на 90° меняет след на 4×2',
+    brushRotated
+  );
+  await studioInv.locator('.studio-cell[data-x="4"][data-z="2"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 3);
+  const rotatedState = await studioInv.evaluate(() => {
+    const option = document.querySelector('[data-inventory-part="3001-bright-light-orange"]');
+    const overlays = [...document.querySelectorAll('.studio-grid-brick[data-part-id="3001-bright-light-orange"]')].map((el) => el.dataset.rot);
+    return { used: option?.dataset.used, rot: overlays.sort().join(',') };
+  });
+  check(rotatedState.used === '2' && rotatedState.rot === '0,1', 'Мастер 45300: повёрнутая деталь встала рядом, в палитре использовано 2 из 4', JSON.stringify(rotatedState));
+
+  // Электроника и длинная пластина.
+  await studioInv.fill('#studio-inventory-search', 'датчик движения');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 1);
+  await studioInv.locator('[data-inventory-part="20844-white"]').click();
+  await studioInv.locator('.studio-cell[data-x="9"][data-z="2"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 4);
+  await studioInv.fill('#studio-inventory-search', 'хаб');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 1);
+  await studioInv.locator('[data-inventory-part="19071-white"]').click();
+  await studioInv.locator('.studio-cell[data-x="10"][data-z="8"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 5);
+  await studioInv.fill('#studio-inventory-search', '4282');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 1);
+  await studioInv.locator('[data-inventory-part="4282-black"]').click();
+  await studioInv.locator('.studio-cell[data-x="0"][data-z="0"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 6);
+
+  // Второй уровень: круглая пластина на хаб.
+  await studioInv.locator('#studio-layer-up').click();
+  await studioInv.fill('#studio-inventory-search', '4032a');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 1);
+  await studioInv.locator('[data-inventory-part="4032a-bright-green"]').click();
+  await studioInv.locator('.studio-cell[data-x="10"][data-z="8"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 7);
+  await studioInv.waitForTimeout(450);
+  const filledInvState = await studioInv.evaluate(() => ({
+    validation: document.querySelector('.js-validation')?.innerText?.replace(/\s+/g, ' ').trim(),
+    previewHidden: document.querySelector('.js-preview-empty')?.hidden,
+    rows: [...document.querySelectorAll('.studio-brick-row')].map((row) => row.textContent.replace(/\s+/g, ' ').trim()),
+    placement: document.querySelector('.placement-msg')?.textContent?.replace(/\s+/g, ' ').trim()
+  }));
+  check(
+    filledInvState.validation === 'Каркас модели в порядке 1 шаг · 7 деталей · все детали стоят на штырьках' && filledInvState.previewHidden === true,
+    'Мастер 45300: модель из 7 деталей (кирпичи, электроника, пластина 2×16, второй уровень) проходит проверку',
+    filledInvState.validation
+  );
+  check(
+    filledInvState.rows.some((text) => text.includes('Датчик движения WeDo 2.0') && text.includes('№ 20844')) &&
+      filledInvState.rows.some((text) => text.includes('Смарт-хаб WeDo 2.0') && text.includes('№ 19071')) &&
+      filledInvState.rows.some((text) => text.includes('Plate 2 x 16') && text.includes('№ 4282')),
+    'Мастер 45300: список шага показывает идентичность электроники и длинной пластины'
+  );
+  const previewPng = await shotBuffer(studioInv.locator('.studio-preview-stage'));
+  check(analyzePng(previewPng).std > 8, 'Мастер 45300: 3D-превью с деталями набора отрисовано (не пустое)', `std=${analyzePng(previewPng).std.toFixed(1)}`);
+  await studioInv.evaluate(() => window.scrollTo(0, 0));
+  await studioInv.waitForTimeout(200);
+  await savePng(studioInv, '25-inventory-studio-desktop.png', { fullPage: true });
+
+  // Перезагрузка страницы: черновик восстанавливает детали и их идентичность.
+  await studioInv.reload({ waitUntil: 'networkidle' });
+  await studioInv.waitForSelector('.studio-grid .studio-cell');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 7);
+  const reopenedDraft = await studioInv.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem('lego-helper-studio-draft-v1'));
+    const bricks = draft.steps[0].add;
+    return {
+      grid: draft.grid,
+      rows: [...document.querySelectorAll('.studio-brick-row')].map((row) => row.textContent.replace(/\s+/g, ' ').trim()),
+      stored: bricks.filter((brick) => brick.partId),
+      validation: document.querySelector('.js-validation')?.innerText?.replace(/\s+/g, ' ').trim(),
+      previewHidden: document.querySelector('.js-preview-empty')?.hidden
+    };
+  });
+  check(
+    reopenedDraft.grid.width === 16 && reopenedDraft.grid.depth === 16 && reopenedDraft.validation.includes('7 деталей') && reopenedDraft.previewHidden === true,
+    'Мастер 45300: после перезагрузки черновик восстановил сетку 16×16, 7 деталей и валидацию',
+    reopenedDraft.validation
+  );
+  const storedRotated = reopenedDraft.stored.find((brick) => brick.partId === '3001-bright-light-orange' && brick.rot === 1);
+  const storedHub = reopenedDraft.stored.find((brick) => brick.partId === '19071-white');
+  const storedPlate = reopenedDraft.stored.find((brick) => brick.partId === '4282-black');
+  check(
+    storedRotated?.partNumber === '3001' && storedRotated.w === 4 && storedRotated.d === 2 && storedRotated.colorName === 'Bright Light Orange' && storedRotated.colorHex === '#F8BB3D' &&
+      storedHub?.name === 'Hub, We-Do' && storedHub.colorId === '15' && storedHub.colorName === 'White' && storedHub.transparent === false &&
+      storedPlate?.w === 2 && storedPlate.d === 16,
+    'Мастер 45300: в восстановленном черновике сохранены partId, номер, цвет, поворот и размеры',
+    JSON.stringify({ rotated: storedRotated, hub: storedHub })
+  );
+  await studioInv.locator('[data-brush-mode="inventory"]').click();
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 104);
+  await studioInv.fill('#studio-inventory-search', '3001');
+  await studioInv.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 2);
+  const restoredQuantities = await studioInv.evaluate(() => {
+    const option = document.querySelector('[data-inventory-part="3001-bright-light-orange"]');
+    return { used: option?.dataset.used, remaining: option?.dataset.remaining, text: option?.textContent.replace(/\s+/g, ' ').trim() };
+  });
+  check(restoredQuantities.used === '2' && restoredQuantities.remaining === '2', 'Мастер 45300: после перезагрузки палитра помнит использованные количества', JSON.stringify(restoredQuantities));
+
+  // Скачивание JSON и проверка идентичности.
+  const invDownloadPromise = studioInv.waitForEvent('download');
+  await studioInv.locator('.js-download-json').click();
+  const invDownload = await invDownloadPromise;
+  const invDownloadPath = path.join(artifactsDir, '26-studio-inventory-download.json');
+  await invDownload.saveAs(invDownloadPath);
+  const invExported = JSON.parse(await readFile(invDownloadPath, 'utf8'));
+  const invExportValidation = validateModel(invExported);
+  check(invExportValidation.ok, 'Мастер 45300: скачанный JSON проходит полную проверку геометрии', invExportValidation.errors.join('; '));
+  check(invExported.grid.width === 16 && invExported.grid.depth === 16 && countPieces(invExported) === 7, 'Мастер 45300: в JSON попали сетка 16×16 и 7 деталей', String(countPieces(invExported)));
+  const exportedRotated = invExported.steps[0].add.find((brick) => brick.partId === '3001-bright-light-orange' && brick.rot === 1);
+  const exportedSensor = invExported.steps[0].add.find((brick) => brick.partId === '20844-white');
+  const exportedPlate = invExported.steps[0].add.find((brick) => brick.partId === '4282-black');
+  const exportedStacked = invExported.steps[0].add.find((brick) => brick.partId === '4032a-bright-green');
+  check(
+    exportedRotated?.w === 4 && exportedRotated.d === 2 && exportedRotated.partNumber === '3001' && exportedRotated.name === 'Brick 2 x 4' &&
+      exportedSensor?.partNumber === '20844' && exportedSensor.name === 'Sensor, Motion, We-Do 2.0 2 x 4 x 1' && exportedSensor.colorHex === '#FFFFFF' &&
+      exportedPlate?.w === 2 && exportedPlate.d === 16 && exportedPlate.colorName === 'Black' &&
+      exportedStacked?.y === 2 && exportedStacked.name === 'Plate Round 2 x 2 with Axle Hole Type 1 (+ Opening)',
+    'Мастер 45300: экспортированный JSON сохраняет partId, partNumber, name, цвет, поворот и уровень',
+    JSON.stringify({ exportedRotated, exportedSensor, exportedStacked })
+  );
+
+  // Сохранение в картотеку и открытие новой модели.
+  const invModelId = invExported.id;
+  await studioInv.locator('.js-save-model').click();
+  await studioInv.waitForFunction((id) => location.hash === `#/model/${id}/1`, invModelId, { timeout: 15000 });
+  await studioInv.waitForSelector('.step-view');
+  await waitForDone(studioInv);
+  const savedInventoryStep = await studioInv.evaluate(() => ({
+    parts: [...document.querySelectorAll('.part-row')].map((row) => row.textContent.replace(/\s+/g, ' ').trim()),
+    title: document.querySelector('.js-step-title')?.textContent?.trim()
+  }));
+  const expectedInvGroups = getStepParts(invExported.steps[0]);
+  check(
+    savedInventoryStep.parts.length === expectedInvGroups.length &&
+      savedInventoryStep.parts.some((text) => text.includes('Смарт-хаб WeDo 2.0') && text.includes('№ 19071') && text.includes('Белый')) &&
+      savedInventoryStep.parts.some((text) => text.includes('Датчик движения WeDo 2.0') && text.includes('×1')) &&
+      savedInventoryStep.parts.some((text) => text.includes('Plate 2 x 16') && text.includes('×1')),
+    'Мастер 45300: сохранённая модель открывается на шаге 1 со списком деталей набора и количествами',
+    savedInventoryStep.parts.join(' | ')
+  );
+  const stepInvPng = await shotBuffer(studioInv.locator('.stage'));
+  check(analyzePng(stepInvPng).std > 8, 'Мастер 45300: 3D-сцена сохранённой модели с деталями набора не пустая', `std=${analyzePng(stepInvPng).std.toFixed(1)}`);
+  await savePng(studioInv, '27-studio-inventory-step.png');
+  const libraryAfterInv = JSON.parse(await readFile(dataFile, 'utf8'));
+  const savedInvModel = libraryAfterInv.models.find((model) => model.id === invModelId);
+  check(
+    libraryAfterInv.models.length === 5 && Boolean(savedInvModel) && validateModel(savedInvModel).ok,
+    'Мастер 45300: временная картотека дополнена 5-й моделью, JSON проходит проверку'
+  );
+  check(
+    savedInvModel.steps[0].add.some((brick) => brick.partId === '3001-bright-light-orange' && brick.rot === 1 && brick.colorHex === '#F8BB3D') &&
+      savedInvModel.steps[0].add.some((brick) => brick.partId === '4032a-bright-green' && brick.y === 2),
+    'Мастер 45300: сохранённый JSON картотеки хранит идентичность и поворот деталей набора'
+  );
+
+  // Возврат в каталог: новая модель получает живое 3D-превью с деталями набора, затем снова открывается.
+  await studioInv.goto(`${baseUrl}/#/`, { waitUntil: 'networkidle' });
+  await studioInv.waitForFunction(() => document.querySelectorAll('.model-card').length === 5);
+  const invCard = studioInv.locator(`.model-card[data-model-id="${invModelId}"]`);
+  await invCard.scrollIntoViewIfNeeded();
+  await invCard.locator('.card-cover.is-live canvas').waitFor({ timeout: 8000 });
+  await studioInv.waitForTimeout(450);
+  const invCardState = await invCard.evaluate((card) => ({
+    title: card.querySelector('.card-title')?.textContent?.trim(),
+    steps: card.querySelector('.card-steps-chip')?.textContent?.replace(/\s+/g, ' ').trim(),
+    meta: card.querySelector('.card-meta')?.textContent?.replace(/\s+/g, ' ').trim(),
+    canvas: Boolean(card.querySelector('.card-cover.is-live canvas'))
+  }));
+  check(
+    invCardState.title === 'Тестовая модель 45300' && invCardState.steps.includes('1 шаг') && invCardState.meta.includes('7 деталей') && invCardState.canvas,
+    'Мастер 45300: модель с деталями набора появилась в каталоге с живым 3D-превью',
+    JSON.stringify(invCardState)
+  );
+  await studioInv.evaluate(() => window.scrollTo(0, 0));
+  await studioInv.waitForTimeout(200);
+  await savePng(studioInv, '28-catalog-inventory-model.png', { fullPage: true });
+  await invCard.locator('[data-open-model]').click();
+  await studioInv.waitForFunction((id) => location.hash === `#/model/${id}/1`, invModelId);
+  await waitForDone(studioInv);
+  const reopenedParts = await studioInv.evaluate(() => [...document.querySelectorAll('.part-row')].map((row) => row.textContent.replace(/\s+/g, ' ').trim()));
+  const reopenedBricks = reopenedParts.filter((text) => text.includes('Brick 2 x 4'));
+  check(
+    reopenedParts.some((text) => text.includes('Смарт-хаб WeDo 2.0') && text.includes('Белый')) &&
+      reopenedBricks.length === 2 &&
+      reopenedBricks.every((text) => text.includes('Светло-оранжевый') && text.includes('×1')),
+    'Мастер 45300: повторно открытая из каталога модель сохраняет детали, цвета, ориентации и количества',
+    reopenedParts.join(' | ')
+  );
+  await studioInv.close();
+
+  // Мобильная проверка палитры 45300 в мастере.
+  const studioInvMobileContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true
+  });
+  const studioInvMobile = await studioInvMobileContext.newPage();
+  attachDiagnostics(studioInvMobile, 'mobile-studio-inventory');
+  await studioInvMobile.goto(`${baseUrl}/#/studio`, { waitUntil: 'networkidle' });
+  await studioInvMobile.evaluate(() => localStorage.clear());
+  await studioInvMobile.reload({ waitUntil: 'networkidle' });
+  await studioInvMobile.waitForSelector('.studio-grid .studio-cell');
+  await studioInvMobile.locator('[data-brush-mode="inventory"]').click();
+  await studioInvMobile.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 104);
+  await noHorizontalOverflow(studioInvMobile, 'Мастер 45300 mobile');
+  const mobilePaletteState = await studioInvMobile.evaluate(() => ({
+    options: document.querySelectorAll('.studio-part-option').length,
+    listWidth: document.querySelector('.studio-palette-list')?.getBoundingClientRect().width,
+    viewportWidth: window.innerWidth,
+    searchWidth: document.querySelector('#studio-inventory-search')?.getBoundingClientRect().width,
+    scrollable: (() => {
+      const list = document.querySelector('.studio-palette-list');
+      return list ? list.scrollHeight > list.clientHeight : false;
+    })(),
+    widthOptions: [...document.querySelectorAll('#studio-width option')].map((option) => option.value),
+    gridHint: document.querySelector('.js-grid-note')?.textContent?.replace(/\s+/g, ' ').trim(),
+    brushColumnMinWidth: getComputedStyle(document.querySelector('.studio-brush-column')).minWidth
+  }));
+  check(
+    mobilePaletteState.options === 104 && mobilePaletteState.listWidth <= mobilePaletteState.viewportWidth && mobilePaletteState.searchWidth <= mobilePaletteState.viewportWidth && mobilePaletteState.scrollable,
+    'Mobile: палитра 45300 показывает все 104 детали без горизонтальной прокрутки, список прокручивается',
+    JSON.stringify(mobilePaletteState)
+  );
+  check(
+    mobilePaletteState.widthOptions.includes('16') &&
+      mobilePaletteState.gridHint.includes('16') &&
+      mobilePaletteState.gridHint.includes('2×16') &&
+      mobilePaletteState.brushColumnMinWidth === '0px',
+    'Mobile: сетка 16×16 доступна до установки основы, подсказка упоминает длинные детали, колонка кисти не распирает экран',
+    JSON.stringify({ widthOptions: mobilePaletteState.widthOptions, hint: mobilePaletteState.gridHint, minWidth: mobilePaletteState.brushColumnMinWidth })
+  );
+  await studioInvMobile.locator('.studio-cell[data-x="0"][data-z="0"]').tap();
+  await studioInvMobile.waitForFunction(() => document.querySelector('.js-layer-label')?.textContent?.includes('Уровень 1'));
+  await studioInvMobile.fill('#studio-inventory-search', '3001');
+  await studioInvMobile.waitForFunction(() => document.querySelectorAll('.studio-part-option').length === 2);
+  await studioInvMobile.locator('[data-inventory-part="3001-bright-light-orange"]').tap();
+  await studioInvMobile.locator('.studio-cell[data-x="2"][data-z="2"]').tap();
+  await studioInvMobile.waitForFunction(() => document.querySelectorAll('.studio-brick-row').length === 2);
+  const mobilePlaced = await studioInvMobile.evaluate(() => {
+    const option = document.querySelector('[data-inventory-part="3001-bright-light-orange"]');
+    const row = [...document.querySelectorAll('.studio-brick-row')].find((item) => item.dataset.partId === '3001-bright-light-orange');
+    return {
+      used: option?.dataset.used,
+      remaining: option?.dataset.remaining,
+      rowText: row?.textContent.replace(/\s+/g, ' ').trim(),
+      validation: document.querySelector('.js-validation')?.innerText?.replace(/\s+/g, ' ').trim()
+    };
+  });
+  check(
+    mobilePlaced.used === '1' && mobilePlaced.remaining === '3' && mobilePlaced.rowText?.includes('Brick 2 x 4') && mobilePlaced.validation?.includes('2 детали'),
+    'Mobile: касанием можно поставить основу и деталь 45300, количество в палитре обновляется',
+    JSON.stringify(mobilePlaced)
+  );
+  await noHorizontalOverflow(studioInvMobile, 'Мастер 45300 mobile после установки');
+  await studioInvMobile.locator('.studio-brush-column').scrollIntoViewIfNeeded();
+  await studioInvMobile.waitForTimeout(200);
+  await savePng(studioInvMobile, '29-studio-inventory-mobile.png');
+  await studioInvMobile.close();
+  await studioInvMobileContext.close();
+
+  // --------------------------------------------------------------------------
   section('9. Итоговая проверка диагностики и локальности');
   check(diagnostics.consoleErrors.length === 0, 'В консоли браузера нет ошибок и предупреждений', diagnostics.consoleErrors.join(' | '));
   check(diagnostics.pageErrors.length === 0, 'Нет необработанных исключений на страницах', diagnostics.pageErrors.join(' | '));
@@ -1031,6 +1612,7 @@ try {
   check(diagnostics.externalRequests.length === 0, 'Приложение полностью локальное: нет внешних запросов', diagnostics.externalRequests.join(' | '));
   const requestList = [...allRequests];
   check(requestList.some((url) => url.includes('/data/models.json')), 'Картотека загружается из внешнего JSON (data/models.json)');
+  check(requestList.some((url) => url.includes('/data/inventory.json')), 'Инвентарь загружается из внешнего JSON (data/inventory.json)');
   check(requestList.some((url) => /\/assets\/.*\.js/.test(url)), 'Three.js и код приложения загружаются локально из assets');
 
   const summary = {

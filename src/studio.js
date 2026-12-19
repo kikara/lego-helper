@@ -3,19 +3,32 @@ import {
   DIFFICULTIES,
   PALETTE,
   THEMES,
+  brickColorHex,
+  brickColorName,
   checkPlacement,
   countPieces,
   describePart,
   formatPieceWord,
   formatStepWord,
+  isInventoryPart,
   normalizeBrick,
   validateModel
 } from './geometry.js';
+import {
+  categoryLabel,
+  colorLabel,
+  filterInventoryItems,
+  getBuildableParts,
+  summarizeSelection,
+  validateInventory
+} from './inventory-core.js';
+import { footprintForRotation, getPartGeometry, rotationDegrees } from './part-geometry.js';
 import { brickChip, escapeHtml, formatStuds, icon, shade, studWord } from './ui.js';
 import { PreviewViewer } from './viewer.js';
 
 const STORAGE_KEY = 'lego-helper-studio-draft-v1';
-const GRID_SIZES = [6, 8, 10];
+const GRID_SIZES = [6, 8, 10, 12, 16];
+const DEFAULT_INVENTORY_PART_ID = '3001-bright-light-orange';
 const MAX_LAYER = 12;
 const DEFAULT_DESCRIPTION = 'Модель, собранная по фотографиям из бумажной инструкции.';
 
@@ -73,6 +86,23 @@ function loadDraft() {
                 .filter((brick) => brick && typeof brick === 'object')
                 .map((brick) => {
                   const normalized = normalizeBrick(brick);
+                  if (normalized.partId) {
+                    return {
+                      partId: String(normalized.partId),
+                      partNumber: String(normalized.partNumber ?? ''),
+                      name: String(normalized.name ?? ''),
+                      colorId: String(normalized.colorId ?? ''),
+                      colorName: String(normalized.colorName ?? ''),
+                      colorHex: String(normalized.colorHex ?? ''),
+                      transparent: Boolean(normalized.transparent),
+                      rot: Number.isInteger(normalized.rot) ? normalized.rot : 0,
+                      x: normalized.x,
+                      z: normalized.z,
+                      y: normalized.y,
+                      w: normalized.w,
+                      d: normalized.d
+                    };
+                  }
                   const clean = {
                     color: normalized.color,
                     x: normalized.x,
@@ -129,6 +159,13 @@ export function createStudioController(container, ctx) {
   let currentLayer = suggestedLayer();
   let brush = { w: 2, d: 4 };
   let currentColor = draft.theme === 'ocean' ? 'white' : draft.theme === 'meadow' ? 'orange' : 'orange';
+  let brushMode = 'generic';
+  let partRot = 0;
+  let inventoryItems = [];
+  let inventoryLoadState = 'loading';
+  let inventoryLoadError = '';
+  let currentInventoryId = null;
+  let disposedStudio = false;
   let previewViewer = null;
   let previewOk = false;
   let lastHoverCell = null;
@@ -149,7 +186,7 @@ export function createStudioController(container, ctx) {
         <div class="studio-head-copy">
           <span class="eyebrow eyebrow--pill"><span class="eyebrow-dot"></span> Ручное распознавание по фото</span>
           <h1>Мастер по фото</h1>
-          <p>Сфотографируй шаг из бумажной инструкции, отметь детали на сетке — мастер сам проверит штырьки и сохранит модель в картотеку. Программировать ничего не нужно.</p>
+          <p>Сфотографируй шаг из бумажной инструкции, отметь детали на сетке — или выбери детали набора 45300 в палитре — мастер сам проверит штырьки и сохранит модель в картотеку. Программировать ничего не нужно.</p>
         </div>
         <div class="studio-head-actions">
           <button class="btn btn-soft" type="button" id="studio-reset">
@@ -161,7 +198,7 @@ export function createStudioController(container, ctx) {
       <ol class="studio-guide" aria-label="Порядок работы">
         <li><span>1</span><b>Заполни карточку</b><small>название, описание, сложность</small></li>
         <li><span>2</span><b>Загрузи фото шага</b><small>снимок из книжки или скриншот</small></li>
-        <li><span>3</span><b>Отметь детали</b><small>основа, цвет, размер, уровень</small></li>
+        <li><span>3</span><b>Отметь детали</b><small>основа, цвет, размер, набор 45300</small></li>
         <li><span>4</span><b>Сохрани в картотеку</b><small>или скачай JSON-файл</small></li>
       </ol>
 
@@ -222,7 +259,7 @@ export function createStudioController(container, ctx) {
                 </select>
               </div>
             </div>
-            <p class="field-note js-grid-note">Размер основы можно менять, пока не поставлена первая деталь.</p>
+            <p class="field-note js-grid-note">Размер основы можно менять, пока не поставлена первая деталь. Доступны сетки 6, 8, 10, 12 и 16 клеток — 16 нужна для длинных деталей набора 45300 (до 2×16).</p>
           </section>
 
           <section class="studio-card" aria-labelledby="studio-steps-title">
@@ -283,34 +320,67 @@ export function createStudioController(container, ctx) {
                 <div class="placement-msg js-placement-msg" role="status" aria-live="polite"></div>
               </div>
               <div class="studio-brush-column">
+                <div class="brush-mode-tabs" role="tablist" aria-label="Способ выбора детали">
+                  <button class="brush-mode-tab is-active" type="button" role="tab" aria-selected="true" data-brush-mode="generic">Свободный кирпич</button>
+                  <button class="brush-mode-tab" type="button" role="tab" aria-selected="false" data-brush-mode="inventory">Набор 45300 <span class="js-palette-count"></span></button>
+                </div>
                 <span class="brush-label">Выбранная деталь</span>
                 <div class="brush-preview js-brush-preview"></div>
-                <div class="field">
-                  <label for="studio-brick-w">Ширина (X)</label>
-                  <div class="size-row">
-                    <select id="studio-brick-w">
-                      ${Array.from({ length: 8 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
-                    </select>
-                    <span class="size-times">×</span>
-                    <select id="studio-brick-d" aria-label="Глубина (Z)">
-                      ${Array.from({ length: 8 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
-                    </select>
-                    <button class="icon-btn js-swap-size" type="button" title="Поменять ширину и глубину" aria-label="Поменять ширину и глубину">${icon('swap')}</button>
+                <div class="studio-generic-controls js-generic-controls">
+                  <div class="field">
+                    <label for="studio-brick-w">Ширина (X)</label>
+                    <div class="size-row">
+                      <select id="studio-brick-w">
+                        ${Array.from({ length: 8 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
+                      </select>
+                      <span class="size-times">×</span>
+                      <select id="studio-brick-d" aria-label="Глубина (Z)">
+                        ${Array.from({ length: 8 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
+                      </select>
+                      <button class="icon-btn js-swap-size" type="button" title="Поменять ширину и глубину" aria-label="Поменять ширину и глубину">${icon('swap')}</button>
+                    </div>
                   </div>
-                </div>
-                <div class="field">
-                  <label>Цвет <span class="label-soft js-color-name"></span></label>
-                  <div class="color-palette" role="group" aria-label="Цвет детали">
-                    ${Object.entries(PALETTE)
-                      .map(
-                        ([key, color]) =>
-                          `<button class="color-swatch" type="button" data-color="${key}" style="--swatch:${color.hex}" title="${escapeHtml(color.name)}" aria-label="${escapeHtml(color.name)}"><span></span></button>`
-                      )
-                      .join('')}
+                  <div class="field">
+                    <label>Цвет <span class="label-soft js-color-name"></span></label>
+                    <div class="color-palette" role="group" aria-label="Цвет детали">
+                      ${Object.entries(PALETTE)
+                        .map(
+                          ([key, color]) =>
+                            `<button class="color-swatch" type="button" data-color="${key}" style="--swatch:${color.hex}" title="${escapeHtml(color.name)}" aria-label="${escapeHtml(color.name)}"><span></span></button>`
+                        )
+                        .join('')}
+                    </div>
                   </div>
+                  <button class="btn btn-soft btn-block js-reset-brush" type="button" title="Вернуть размер 2×4">${icon('swap')} Сбросить размер к 2×4</button>
+                  <p class="brush-help"><b>Как ставить:</b> наведи курсор на клетку — увидишь будущую деталь и число штырьков. Нажми, чтобы поставить. На телефоне просто коснись клетки.</p>
                 </div>
-                <button class="btn btn-soft btn-block js-reset-brush" type="button" title="Вернуть размер 2×4">${icon('swap')} Сбросить размер к 2×4</button>
-                <p class="brush-help"><b>Как ставить:</b> наведи курсор на клетку — увидишь будущую деталь и число штырьков. Нажми, чтобы поставить. На телефоне просто коснись клетки.</p>
+                <div class="studio-inventory-palette js-inventory-palette" hidden>
+                  <label class="studio-palette-search" for="studio-inventory-search">
+                    <span>Поиск по набору 45300</span>
+                    <span class="inventory-search-wrap">
+                      ${icon('search')}
+                      <input id="studio-inventory-search" type="search" placeholder="Номер, название, цвет…" autocomplete="off" />
+                    </span>
+                  </label>
+                  <div class="studio-palette-row">
+                    <label class="studio-palette-select" for="studio-inventory-category">
+                      <span>Категория</span>
+                      <select id="studio-inventory-category">
+                        <option value="">Все категории</option>
+                      </select>
+                    </label>
+                    <button class="btn btn-soft btn-sm js-rotate-part" id="studio-part-rotate" type="button" title="Повернуть деталь на 90°" aria-label="Повернуть деталь на 90°">
+                      ${icon('rotate')}<span class="js-rotation-label">0°</span>
+                    </button>
+                  </div>
+                  <p class="studio-palette-result js-inventory-result" aria-live="polite"></p>
+                  <div class="studio-palette-list js-inventory-list" role="listbox" aria-label="Детали набора 45300"></div>
+                  <div class="studio-palette-empty js-inventory-empty" hidden>
+                    <b>Ничего не нашлось</b>
+                    <small>Измени запрос или выбери другую категорию. Хранение и наклейки в сборке не участвуют.</small>
+                  </div>
+                  <p class="brush-help"><b>Набор 45300:</b> 104 позиции для сборки, включая 4 электронных модуля. Цвет и количество взяты из проверенного инвентаря; кнопка поворота меняет ориентацию детали на 90°.</p>
+                </div>
               </div>
             </div>
             <div class="studio-step-bricks">
@@ -376,6 +446,230 @@ export function createStudioController(container, ctx) {
     toastEl.dataset.tone = tone;
     toastEl.classList.add('is-visible');
     messageTimer = window.setTimeout(() => toastEl.classList.remove('is-visible'), 4200);
+  }
+
+  // --- Палитра набора 45300 -------------------------------------------------
+  function currentInventoryItem() {
+    if (!currentInventoryId) return null;
+    return inventoryItems.find((item) => item.id === currentInventoryId) || null;
+  }
+
+  function currentInventoryFootprint() {
+    const item = currentInventoryItem();
+    if (!item) return null;
+    return footprintForRotation(item.geometry, partRot);
+  }
+
+  function inventoryUsageCounts() {
+    const usage = new Map();
+    for (const step of draft.steps) {
+      for (const brick of step.add || []) {
+        if (brick?.partId) usage.set(brick.partId, (usage.get(brick.partId) || 0) + 1);
+      }
+    }
+    return usage;
+  }
+
+  function ensureInventorySelection() {
+    if (currentInventoryId && inventoryItems.some((item) => item.id === currentInventoryId)) return;
+    if (inventoryItems.length === 0) {
+      currentInventoryId = null;
+      return;
+    }
+    const preferred =
+      inventoryItems.find((item) => item.id === DEFAULT_INVENTORY_PART_ID) || inventoryItems[0];
+    currentInventoryId = preferred.id;
+    partRot = 0;
+  }
+
+  function inventoryPartView(item, footprint, rot, extra = {}) {
+    return {
+      kind: 'brick',
+      partId: item.id,
+      partNumber: item.partNumber,
+      name: item.name,
+      colorId: String(item.color.id),
+      colorName: item.color.name,
+      colorHex: item.color.hex,
+      transparent: Boolean(item.color.transparent),
+      shape: item.geometry.shape,
+      rot,
+      w: footprint.w,
+      d: footprint.d,
+      count: 1,
+      ...extra
+    };
+  }
+
+  function renderInventoryOption(item) {
+    const used = inventoryUsageCounts().get(item.id) || 0;
+    const remaining = Math.max(0, item.totalQuantity - used);
+    const spare = item.spareQuantity > 0 ? `<small>+${item.spareQuantity} запас</small>` : '';
+    const usedText = used > 0 ? `использовано ${used} · осталось ${remaining}` : 'ещё не использована';
+    const transparentClass = item.color.transparent ? ' is-transparent' : '';
+    const active = brushMode === 'inventory' && item.id === currentInventoryId;
+    return `
+      <button class="studio-part-option ${active ? 'is-active' : ''}" type="button" role="option"
+        aria-selected="${active ? 'true' : 'false'}"
+        data-inventory-part="${escapeHtml(item.id)}"
+        data-part-number="${escapeHtml(item.partNumber)}"
+        data-color-id="${escapeHtml(item.color.id)}"
+        data-quantity="${item.quantity}"
+        data-spare-quantity="${item.spareQuantity}"
+        data-total-quantity="${item.totalQuantity}"
+        data-used="${used}"
+        data-remaining="${remaining}"
+        title="${escapeHtml(item.name)}">
+        <span class="studio-part-swatch${transparentClass}" style="--swatch:${escapeHtml(item.color.hex || '#ffffff')}" aria-hidden="true"></span>
+        <span class="studio-part-option-main">
+          <b>${escapeHtml(item.displayName)}</b>
+          <small>№ ${escapeHtml(item.partNumber)} · ${escapeHtml(item.shapeLabel)} · ${escapeHtml(colorLabel(item.color.name))}</small>
+        </span>
+        <span class="studio-part-qty">
+          <b>×${item.quantity}</b>
+          ${spare}
+          <small class="studio-part-used">${escapeHtml(usedText)}</small>
+        </span>
+      </button>`;
+  }
+
+  function renderInventoryCategories() {
+    const categoryEl = $('#studio-inventory-category');
+    if (!categoryEl) return;
+    const categories = [...new Set(inventoryItems.map((item) => item.category))].sort((a, b) =>
+      categoryLabel(a).localeCompare(categoryLabel(b), 'ru')
+    );
+    const current = categoryEl.value;
+    categoryEl.innerHTML = `<option value="">Все категории (${categories.length})</option>${categories
+      .map((category) => {
+        const count = inventoryItems.filter((item) => item.category === category).length;
+        return `<option value="${escapeHtml(category)}">${escapeHtml(categoryLabel(category))} (${count})</option>`;
+      })
+      .join('')}`;
+    if (categories.includes(current)) categoryEl.value = current;
+  }
+
+  function renderInventoryPalette() {
+    const listEl = $('.js-inventory-list');
+    const emptyEl = $('.js-inventory-empty');
+    const resultEl = $('.js-inventory-result');
+    if (!listEl || !emptyEl || !resultEl) return;
+    const countEl = $('.js-palette-count');
+    if (countEl) countEl.textContent = inventoryItems.length ? `${inventoryItems.length}` : '';
+    if (inventoryLoadState === 'loading') {
+      listEl.hidden = false;
+      listEl.innerHTML = `<div class="studio-palette-state">Загружаем детали набора 45300…</div>`;
+      emptyEl.hidden = true;
+      resultEl.textContent = 'Загружаем проверенный инвентарь…';
+      return;
+    }
+    if (inventoryLoadState === 'error') {
+      listEl.hidden = false;
+      listEl.innerHTML = `<div class="studio-palette-state studio-palette-state--error">Не удалось загрузить инвентарь 45300${inventoryLoadError ? `: ${escapeHtml(inventoryLoadError)}` : ''}. Свободные кирпичи по-прежнему доступны.</div>`;
+      emptyEl.hidden = true;
+      resultEl.textContent = 'Палитра набора недоступна.';
+      return;
+    }
+    const searchEl = $('#studio-inventory-search');
+    const categoryEl = $('#studio-inventory-category');
+    const filtered = filterInventoryItems(inventoryItems, {
+      search: searchEl?.value || '',
+      category: categoryEl?.value || ''
+    });
+    const stats = summarizeSelection(filtered);
+    listEl.hidden = filtered.length === 0;
+    listEl.innerHTML = filtered.map(renderInventoryOption).join('');
+    emptyEl.hidden = filtered.length > 0;
+    resultEl.textContent =
+      filtered.length === inventoryItems.length
+        ? `Показаны все ${inventoryItems.length} ${pieceWord(inventoryItems.length)} набора · ${stats.quantity} шт. основного состава`
+        : `Найдено ${stats.items} из ${inventoryItems.length} · ${stats.quantity} шт.`;
+  }
+
+  function syncInventoryPalette() {
+    if (!inventoryItems.length) return;
+    const usage = inventoryUsageCounts();
+    for (const option of root.querySelectorAll('.studio-part-option')) {
+      const item = inventoryItems.find((entry) => entry.id === option.dataset.inventoryPart);
+      if (!item) continue;
+      const used = usage.get(item.id) || 0;
+      const remaining = Math.max(0, item.totalQuantity - used);
+      const active = brushMode === 'inventory' && item.id === currentInventoryId;
+      option.classList.toggle('is-active', active);
+      option.classList.toggle('is-used', used > 0);
+      option.classList.toggle('is-over', used > item.totalQuantity);
+      option.setAttribute('aria-selected', active ? 'true' : 'false');
+      option.dataset.used = String(used);
+      option.dataset.remaining = String(remaining);
+      const usedEl = option.querySelector('.studio-part-used');
+      if (usedEl) {
+        usedEl.textContent =
+          used > 0
+            ? used > item.totalQuantity
+              ? `использовано ${used} · сверх набора`
+              : `использовано ${used} · осталось ${remaining}`
+            : 'ещё не использована';
+      }
+    }
+    const resultEl = $('.js-inventory-result');
+    if (resultEl && inventoryLoadState === 'ready') {
+      const filtered = filterInventoryItems(inventoryItems, {
+        search: $('#studio-inventory-search')?.value || '',
+        category: $('#studio-inventory-category')?.value || ''
+      });
+      const stats = summarizeSelection(filtered);
+      resultEl.textContent =
+        filtered.length === inventoryItems.length
+          ? `Показаны все ${inventoryItems.length} ${pieceWord(inventoryItems.length)} набора · ${stats.quantity} шт. основного состава`
+          : `Найдено ${stats.items} из ${inventoryItems.length} · ${stats.quantity} шт.`;
+    }
+  }
+
+  function syncBrushModeUi() {
+    for (const tab of root.querySelectorAll('[data-brush-mode]')) {
+      const active = tab.dataset.brushMode === brushMode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    const generic = $('.js-generic-controls');
+    const inventory = $('.js-inventory-palette');
+    if (generic) generic.hidden = brushMode !== 'generic';
+    if (inventory) inventory.hidden = brushMode !== 'inventory';
+  }
+
+  async function loadStudioInventory() {
+    try {
+      const response = await fetch('./data/inventory.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const inventory = await response.json();
+      if (disposedStudio) return;
+      const validation = validateInventory(inventory);
+      if (!validation.ok) throw new Error(validation.errors.join(' '));
+      inventoryItems = getBuildableParts(inventory);
+      inventoryLoadState = 'ready';
+      ensureInventorySelection();
+      renderInventoryCategories();
+      renderInventoryPalette();
+      renderBrush();
+      if (lastHoverCell && brushMode === 'inventory') updateHover(lastHoverCell.x, lastHoverCell.z);
+    } catch (error) {
+      if (disposedStudio) return;
+      inventoryLoadState = 'error';
+      inventoryLoadError = error?.message || String(error);
+      renderInventoryPalette();
+      renderBrush();
+    }
+  }
+
+  function setBrushMode(mode) {
+    if (mode !== 'generic' && mode !== 'inventory') return;
+    if (brushMode === mode && mode === 'generic') return;
+    brushMode = mode;
+    if (mode === 'inventory' && inventoryLoadState === 'ready') ensureInventorySelection();
+    lastHoverCell = null;
+    suppressHoverCell = null;
+    idleMessage = '';
+    renderAll();
   }
 
   // --- Сборка JSON ----------------------------------------------------------
@@ -498,7 +792,7 @@ export function createStudioController(container, ctx) {
     $('#studio-depth').disabled = locked;
     $('.js-grid-note').textContent = locked
       ? 'Размер основы зафиксирован: детали уже стоят на сетке. Чтобы изменить размер, начни новый черновик.'
-      : 'Размер основы можно менять, пока не поставлена первая деталь.';
+      : 'Размер основы можно менять, пока не поставлена первая деталь. Доступны сетки 6, 8, 10, 12 и 16 клеток — 16 нужна для длинных деталей набора 45300 (до 2×16).';
   }
 
   // --- Шаги ------------------------------------------------------------------
@@ -721,14 +1015,31 @@ export function createStudioController(container, ctx) {
 
   function renderBrush() {
     const baseMode = needsBase();
+    const inventoryItem = !baseMode && brushMode === 'inventory' ? currentInventoryItem() : null;
+    const inventoryFootprint = inventoryItem ? currentInventoryFootprint() : null;
     const part = baseMode
       ? { kind: 'base', w: draft.grid.width, d: draft.grid.depth, color: currentColor }
-      : { kind: 'brick', w: brush.w, d: brush.d, color: currentColor };
+      : inventoryItem && inventoryFootprint
+        ? inventoryPartView(inventoryItem, inventoryFootprint, partRot)
+        : { kind: 'brick', w: brush.w, d: brush.d, color: currentColor };
+    let secondary;
+    if (baseMode) {
+      secondary = `${colorName()} · первая деталь шага 1`;
+    } else if (inventoryItem && inventoryFootprint) {
+      const usage = inventoryUsageCounts().get(inventoryItem.id) || 0;
+      const spare = inventoryItem.spareQuantity > 0 ? ` · +${inventoryItem.spareQuantity} запас` : '';
+      secondary =
+        `${colorLabel(inventoryItem.color.name)} · ${inventoryItem.shapeLabel} · ${inventoryFootprint.w}×${inventoryFootprint.d} · ` +
+        `поворот ${rotationDegrees(partRot)}° · в наборе ×${inventoryItem.quantity}${spare}` +
+        `${usage ? ` · в модели ${usage}` : ''} · уровень ${currentLayer}`;
+    } else {
+      secondary = `${colorName()} · уровень ${currentLayer}`;
+    }
     $('.js-brush-preview').innerHTML = `
       ${brickChip(part)}
       <span class="brush-preview-copy">
         <b>${escapeHtml(describePart(part))}</b>
-        <small>${escapeHtml(colorName())} · ${baseMode ? 'первая деталь шага 1' : `уровень ${currentLayer}`}</small>
+        <small>${escapeHtml(secondary)}</small>
       </span>`;
     root.querySelectorAll('[data-color]').forEach((button) => {
       const active = button.dataset.color === currentColor;
@@ -736,12 +1047,23 @@ export function createStudioController(container, ctx) {
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     $('.js-color-name').textContent = `— ${colorName()}`;
-    $('#studio-brick-w').value = String(brush.w);
-    $('#studio-brick-d').value = String(brush.d);
-    $('#studio-brick-w').disabled = baseMode;
-    $('#studio-brick-d').disabled = baseMode;
-    $('.js-swap-size').disabled = baseMode;
-    $('.js-reset-brush').disabled = baseMode || (brush.w === 2 && brush.d === 4);
+    if (brushMode === 'generic') {
+      $('#studio-brick-w').value = String(brush.w);
+      $('#studio-brick-d').value = String(brush.d);
+    }
+    const genericDisabled = baseMode || brushMode !== 'generic';
+    $('#studio-brick-w').disabled = genericDisabled;
+    $('#studio-brick-d').disabled = genericDisabled;
+    $('.js-swap-size').disabled = genericDisabled;
+    $('.js-reset-brush').disabled = genericDisabled || (brush.w === 2 && brush.d === 4);
+    const rotateBtn = $('.js-rotate-part');
+    if (rotateBtn) {
+      rotateBtn.disabled = baseMode || brushMode !== 'inventory' || !inventoryItem;
+      const label = rotateBtn.querySelector('.js-rotation-label');
+      if (label) label.textContent = `${rotationDegrees(partRot)}°`;
+    }
+    syncBrushModeUi();
+    syncInventoryPalette();
   }
 
   function renderLayerControls() {
@@ -759,9 +1081,22 @@ export function createStudioController(container, ctx) {
   }
 
   function createBrickOverlay(brick, extraClass = '') {
-    const color = PALETTE[brick.color]?.hex || '#FF8B3D';
+    const color = brickColorHex(brick);
+    const def = brick.partId ? getPartGeometry(brick.partNumber) : null;
     const div = document.createElement('div');
     div.className = `studio-grid-brick ${extraClass}`;
+    if (brick.partId) {
+      div.classList.add('studio-grid-brick--part');
+      if (def) {
+        div.classList.add(`is-shape-${def.shape}`);
+        if (def.studs === false) div.classList.add('has-no-studs');
+        if (['round-brick', 'round-plate', 'round-tile'].includes(def.shape) && brick.w === brick.d) {
+          div.classList.add('is-round-footprint');
+        }
+      }
+      div.dataset.partId = brick.partId;
+      div.dataset.rot = String(brick.rot || 0);
+    }
     div.style.gridColumn = `${brick.x + 1} / span ${brick.w}`;
     div.style.gridRow = `${brick.z + 1} / span ${brick.d}`;
     div.style.setProperty('--brick-color', color);
@@ -769,7 +1104,8 @@ export function createStudioController(container, ctx) {
     div.style.setProperty('--brick-dark', shade(color, -18));
     div.style.setProperty('--brick-cols', String(brick.w));
     div.style.setProperty('--brick-rows', String(brick.d));
-    div.innerHTML = `<span class="studio-grid-brick-studs">${'<i></i>'.repeat(brick.w * brick.d)}</span>`;
+    const studCount = def && def.studs === false ? 0 : brick.w * brick.d;
+    div.innerHTML = `<span class="studio-grid-brick-studs">${'<i></i>'.repeat(studCount)}</span>`;
     return div;
   }
 
@@ -813,7 +1149,8 @@ export function createStudioController(container, ctx) {
     const currentBricks = draft.steps[currentStepIndex].add.filter((brick) => brick.y === currentLayer);
     for (const brick of currentBricks) {
       const overlay = createBrickOverlay(brick, brick.kind === 'base' ? 'is-base' : '');
-      overlay.title = `${describePart({ ...brick, kind: brick.kind || 'brick' })} · ${PALETTE[brick.color]?.name || brick.color}`;
+      const rotation = brick.partId ? ` · поворот ${rotationDegrees(brick.rot || 0)}°` : '';
+      overlay.title = `${describePart({ ...brick, kind: brick.kind || 'brick' })} · ${brickColorName(brick)}${rotation}`;
       gridEl.append(overlay);
     }
     gridEl.classList.toggle('is-base-mode', needsBase());
@@ -823,6 +1160,13 @@ export function createStudioController(container, ctx) {
     if (needsBase()) {
       return { kind: 'base', color: currentColor, x: 0, z: 0, y: 0, w: draft.grid.width, d: draft.grid.depth };
     }
+    if (brushMode === 'inventory') {
+      const item = currentInventoryItem();
+      if (item) {
+        const footprint = footprintForRotation(item.geometry, partRot);
+        return inventoryPartView(item, footprint, partRot, { x, z, y: currentLayer });
+      }
+    }
     return { color: currentColor, x, z, y: currentLayer, w: brush.w, d: brush.d };
   }
 
@@ -831,7 +1175,8 @@ export function createStudioController(container, ctx) {
     if (candidate.kind === 'base') {
       return `Основа ${candidate.w}×${candidate.d} встанет первой деталью шага 1. Нажми на клетку, чтобы поставить.`;
     }
-    return `Можно ставить: ${describePart({ ...candidate, kind: 'brick' }).toLowerCase()}, ${colorName().toLowerCase()}, уровень ${candidate.y}. Соединение — ${formatStuds(result.supportCells.length)}.`;
+    const candidateColor = isInventoryPart(candidate) ? brickColorName(candidate) : colorName();
+    return `Можно ставить: ${describePart({ ...candidate, kind: 'brick' }).toLowerCase()}, ${candidateColor.toLowerCase()}, уровень ${candidate.y}. Соединение — ${formatStuds(result.supportCells.length)}.`;
   }
 
   function updateHover(x, z) {
@@ -866,9 +1211,28 @@ export function createStudioController(container, ctx) {
       gridEl.classList.add('is-shake');
       return;
     }
-    const brick = candidate.kind === 'base'
-      ? { kind: 'base', color: candidate.color, x: 0, z: 0, y: 0, w: candidate.w, d: candidate.d }
-      : { color: candidate.color, x: candidate.x, z: candidate.z, y: candidate.y, w: candidate.w, d: candidate.d };
+    let brick;
+    if (candidate.kind === 'base') {
+      brick = { kind: 'base', color: candidate.color, x: 0, z: 0, y: 0, w: candidate.w, d: candidate.d };
+    } else if (isInventoryPart(candidate)) {
+      brick = {
+        partId: candidate.partId,
+        partNumber: candidate.partNumber,
+        name: candidate.name,
+        colorId: String(candidate.colorId),
+        colorName: candidate.colorName,
+        colorHex: candidate.colorHex,
+        transparent: Boolean(candidate.transparent),
+        rot: Number.isInteger(candidate.rot) ? candidate.rot : 0,
+        x: candidate.x,
+        z: candidate.z,
+        y: candidate.y,
+        w: candidate.w,
+        d: candidate.d
+      };
+    } else {
+      brick = { color: candidate.color, x: candidate.x, z: candidate.z, y: candidate.y, w: candidate.w, d: candidate.d };
+    }
     draft.steps[currentStepIndex].add.push(brick);
     // После перерисовки сетки курсор может остаться над той же клеткой.
     // Не показываем для неё ошибку «здесь уже стоит деталь», пока курсор не сдвинется.
@@ -877,7 +1241,8 @@ export function createStudioController(container, ctx) {
       currentLayer = 1;
       idleMessage = 'Основа готова! Выбери цвет и поставь первый кирпичик на уровень 1.';
     } else {
-      idleMessage = `Поставлено: ${describePart({ ...brick, kind: 'brick' }).toLowerCase()}, ${colorName().toLowerCase()}, уровень ${brick.y}. Соединение — ${formatStuds(result.supportCells.length)}.`;
+      const placedColor = isInventoryPart(brick) ? brickColorName(brick) : colorName();
+      idleMessage = `Поставлено: ${describePart({ ...brick, kind: 'brick' }).toLowerCase()}, ${placedColor.toLowerCase()}, уровень ${brick.y}. Соединение — ${formatStuds(result.supportCells.length)}.`;
     }
     lastHoverCell = null;
     saveDraft();
@@ -915,13 +1280,30 @@ export function createStudioController(container, ctx) {
       .map((brick, index) => {
         const normalized = normalizeBrick(brick);
         const part = { kind: normalized.kind, w: normalized.w, d: normalized.d, color: normalized.color, count: 1 };
+        if (normalized.partId) {
+          Object.assign(part, {
+            partId: normalized.partId,
+            partNumber: normalized.partNumber,
+            name: normalized.name,
+            colorId: normalized.colorId,
+            colorName: normalized.colorName,
+            colorHex: normalized.colorHex,
+            transparent: normalized.transparent,
+            rot: normalized.rot,
+            shape: getPartGeometry(normalized.partNumber)?.shape
+          });
+        }
+        const colorNameText = brickColorName(part);
+        const extra = normalized.partId
+          ? ` · № ${normalized.partNumber} · поворот ${rotationDegrees(normalized.rot)}°`
+          : '';
         return `
-          <li class="studio-brick-row">
+          <li class="studio-brick-row" data-part-id="${escapeHtml(normalized.partId || '')}">
             <span class="studio-brick-order">${index + 1}</span>
             ${brickChip(part)}
             <span class="studio-brick-info">
               <b>${escapeHtml(describePart(part))}</b>
-              <small>${escapeHtml(PALETTE[brick.color]?.name || brick.color)} · уровень ${brick.y} · клетка (${brick.x + 1}, ${brick.z + 1})</small>
+              <small>${escapeHtml(colorNameText)}${escapeHtml(extra)} · уровень ${brick.y} · клетка (${brick.x + 1}, ${brick.z + 1})</small>
             </span>
             <button class="icon-btn" type="button" data-remove-brick="${index}" aria-label="Убрать деталь ${index + 1}" title="Убрать деталь">${icon('trash')}</button>
           </li>`;
@@ -1046,6 +1428,13 @@ export function createStudioController(container, ctx) {
     currentStepIndex = 0;
     currentColor = 'orange';
     brush = { w: 2, d: 4 };
+    brushMode = 'generic';
+    partRot = 0;
+    currentInventoryId = null;
+    if (inventoryLoadState === 'ready') {
+      ensureInventorySelection();
+      renderInventoryPalette();
+    }
     currentLayer = 0;
     lastHoverCell = null;
     suppressHoverCell = null;
@@ -1067,6 +1456,36 @@ export function createStudioController(container, ctx) {
     if (busy) return;
     const target = event.target;
 
+    const modeTab = target.closest('[data-brush-mode]');
+    if (modeTab) {
+      setBrushMode(modeTab.dataset.brushMode);
+      return;
+    }
+    const partOption = target.closest('[data-inventory-part]');
+    if (partOption) {
+      if (inventoryLoadState === 'ready') {
+        currentInventoryId = partOption.dataset.inventoryPart;
+        partRot = 0;
+        brushMode = 'inventory';
+        lastHoverCell = null;
+        suppressHoverCell = null;
+        idleMessage = '';
+        renderAll();
+      }
+      return;
+    }
+    if (target.closest('.js-rotate-part')) {
+      if (brushMode === 'inventory' && currentInventoryItem()) {
+        partRot = (partRot + 1) % 4;
+        renderBrush();
+        if (lastHoverCell) updateHover(lastHoverCell.x, lastHoverCell.z);
+        else {
+          clearHover();
+          applyIdleMessage();
+        }
+      }
+      return;
+    }
     const select = target.closest('[data-select-step]');
     if (select) {
       selectStep(Number.parseInt(select.dataset.selectStep, 10));
@@ -1085,6 +1504,14 @@ export function createStudioController(container, ctx) {
     const colorBtn = target.closest('[data-color]');
     if (colorBtn) {
       currentColor = colorBtn.dataset.color;
+      if (brushMode !== 'generic') {
+        brushMode = 'generic';
+        lastHoverCell = null;
+        suppressHoverCell = null;
+        idleMessage = '';
+        renderAll();
+        return;
+      }
       renderBrush();
       if (lastHoverCell) updateHover(lastHoverCell.x, lastHoverCell.z);
       return;
@@ -1270,6 +1697,9 @@ export function createStudioController(container, ctx) {
     if (lastHoverCell) updateHover(lastHoverCell.x, lastHoverCell.z);
   });
 
+  $('#studio-inventory-search')?.addEventListener('input', () => renderInventoryPalette());
+  $('#studio-inventory-category')?.addEventListener('change', () => renderInventoryPalette());
+
   root.addEventListener('click', onClick);
   gridEl.addEventListener('pointerover', onGridPointerOver);
   gridEl.addEventListener('pointerleave', onGridPointerLeave);
@@ -1280,10 +1710,12 @@ export function createStudioController(container, ctx) {
   // Стартовая отрисовка.
   populateMetaInputs();
   renderAll({ syncEditor: true });
+  loadStudioInventory();
 
   return {
     type: 'studio',
     dispose() {
+      disposedStudio = true;
       if (preserveDraftOnDispose) saveDraft();
       window.clearTimeout(resetTimer);
       window.clearTimeout(messageTimer);

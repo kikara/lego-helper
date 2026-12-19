@@ -4,6 +4,7 @@ import { brandMark, escapeHtml, icon } from './ui.js';
 import { createCatalogController } from './catalog.js';
 import { createStepsController } from './steps.js';
 import { createStudioController } from './studio.js';
+import { createInventoryController } from './inventory.js';
 
 const headerEl = document.getElementById('site-header');
 const viewEl = document.getElementById('view');
@@ -100,6 +101,7 @@ function parseHash() {
     return { name: 'step', modelId: parts[1], step: Number.isFinite(rawStep) ? Math.max(0, rawStep - 1) : 0 };
   }
   if (parts[0] === 'studio') return { name: 'studio' };
+  if (parts[0] === 'inventory') return { name: 'inventory' };
   return { name: 'catalog' };
 }
 
@@ -121,6 +123,7 @@ function renderHeader(route) {
                <button class="nav-link nav-link--optional" type="button" data-header-scroll="how">Как собрать</button>`
             : `<a class="nav-link nav-link--optional" href="#/">Картотека</a>`
         }
+        <a class="nav-link nav-link--optional ${route.name === 'inventory' ? 'is-active' : ''}" href="#/inventory" ${route.name === 'inventory' ? 'aria-current="page"' : ''}>Набор 45300</a>
         <a class="btn btn-nav ${route.name === 'studio' ? 'is-active' : ''}" href="#/studio" ${route.name === 'studio' ? 'aria-current="page"' : ''}>
           ${icon('camera')}<span>Мастер по фото</span>
         </a>
@@ -152,6 +155,7 @@ function renderFooter(route) {
       </div>
       <div class="footer-links">
         <a href="#/">Картотека</a>
+        <a href="#/inventory">Набор 45300</a>
         <a href="#/studio">Мастер по фото</a>
         <span>Работает локально · Three.js · JSON-картотека</span>
       </div>
@@ -244,6 +248,16 @@ async function handleRoute() {
     renderHeader(route);
     renderFooter(route);
     const controller = createStudioController(viewEl, ctx);
+    state.current = controller;
+    return;
+  }
+
+  if (route.name === 'inventory') {
+    document.title = 'Набор LEGO Education WeDo 2.0 (45300) — LEGO Helper';
+    document.body.dataset.route = 'inventory';
+    renderHeader(route);
+    renderFooter(route);
+    const controller = createInventoryController(viewEl, ctx);
     state.current = controller;
     return;
   }

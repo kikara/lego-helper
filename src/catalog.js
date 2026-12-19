@@ -143,6 +143,15 @@ export function createCatalogController(container, ctx) {
         <div class="model-grid">
           ${models.map((model, index) => renderCard(model, ctx.validations.get(model.id), index)).join('')}
         </div>
+        <a class="inventory-promo" href="#/inventory">
+          <span class="inventory-promo-icon">${icon('box')}</span>
+          <span class="inventory-promo-copy">
+            <span class="eyebrow">Инвентарь набора</span>
+            <strong>LEGO Education WeDo 2.0 · 45300</strong>
+            <small>280 деталей, 4 электронных модуля и 108 позиций — с поиском по номеру, цвету и категории.</small>
+          </span>
+          <span class="btn btn-ghost btn-sm inventory-promo-btn">Открыть инвентарь ${icon('arrowRight')}</span>
+        </a>
         <div class="catalog-note">
           <span class="catalog-note-icon">${icon('info')}</span>
           <p><b>${totalPieces} ${formatPieceWord(totalPieces)}</b> в картотеке собраны из настоящих кирпичиков: у каждой детали есть размер, цвет, слой и реальные штырьки-опоры.</p>

@@ -7,6 +7,12 @@
  * y — уровень (0 — основа, 1 — первый ряд кирпичиков над основой).
  */
 
+import inventoryData from '../public/data/inventory.json' with { type: 'json' };
+import { colorLabel } from './inventory-core.js';
+import { footprintForRotation, getPartGeometry, rotationDegrees } from './part-geometry.js';
+
+const INVENTORY_LOTS = new Map((inventoryData.parts || []).map((item) => [item.id, item]));
+
 export const PALETTE = {
   red: { name: 'Красный', hex: '#E8503A' },
   orange: { name: 'Оранжевый', hex: '#FF8B3D' },
@@ -38,15 +44,37 @@ export const DIFFICULTIES = {
   hard: { name: 'Для мастеров', stars: 3 }
 };
 
-export const MAX_GRID = 12;
+export const MAX_GRID = 16;
 export const MIN_GRID = 4;
 
 /** Слой 0 — тонкая пластина-основа, остальные кирпичики имеют высоту 1. */
 export const BASE_LEVEL = 0;
 export const FIRST_BRICK_LEVEL = 1;
 
+export function isInventoryPart(brick) {
+  return Boolean(brick && typeof brick === 'object' && brick.partId !== undefined && brick.partId !== null);
+}
+
+/** HEX-цвет детали: для деталей 45300 — из инвентаря, для старых — из PALETTE. */
+export function brickColorHex(brick) {
+  if (isInventoryPart(brick)) return brick.colorHex || '#FF8B3D';
+  return PALETTE[brick?.color]?.hex || '#FF8B3D';
+}
+
+export function brickColorName(brick) {
+  if (isInventoryPart(brick)) {
+    const name = brick.colorName || '';
+    return colorLabel(name) || name || '';
+  }
+  return PALETTE[brick?.color]?.name || String(brick?.color ?? '');
+}
+
+export function getInventoryLot(partId) {
+  return INVENTORY_LOTS.get(partId) || null;
+}
+
 export function normalizeBrick(raw) {
-  return {
+  const normalized = {
     kind: raw.kind === 'base' ? 'base' : 'brick',
     color: raw.color,
     x: raw.x,
@@ -55,6 +83,74 @@ export function normalizeBrick(raw) {
     w: raw.w,
     d: raw.d
   };
+  if (raw.kind !== 'base' && raw.partId !== undefined) {
+    normalized.partId = raw.partId;
+    normalized.partNumber = raw.partNumber;
+    normalized.name = raw.name;
+    normalized.colorId = raw.colorId !== undefined && raw.colorId !== null ? String(raw.colorId) : raw.colorId;
+    normalized.colorName = raw.colorName;
+    normalized.colorHex = raw.colorHex;
+    normalized.transparent = raw.transparent;
+    normalized.rot = Number.isInteger(raw.rot) ? ((raw.rot % 4) + 4) % 4 : 0;
+  }
+  return normalized;
+}
+
+/**
+ * Проверяет идентичность детали набора 45300: позиция должна существовать
+ * в проверенном инвентаре, быть обычной деталью (не хранением/наклейкой),
+ * а номер, название, цвет и габарит с поворотом — совпадать с инвентарём.
+ * Возвращает список понятных ошибок без префикса «Шаг ...».
+ */
+function inventoryPartErrors(raw, brick) {
+  const errors = [];
+  const partId = raw.partId;
+  if (typeof partId !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(partId)) {
+    errors.push('partId детали 45300 — строчные латинские буквы, цифры и дефис.');
+    return errors;
+  }
+  const lot = INVENTORY_LOTS.get(partId);
+  if (!lot) {
+    errors.push(`неизвестная позиция инвентаря 45300 «${partId}».`);
+    return errors;
+  }
+  if (lot.kind !== 'part') {
+    errors.push(`позиция «${lot.partNumber}» (${lot.name}) относится к хранению или наклейкам и не используется в сборке.`);
+  }
+  if (raw.partNumber !== lot.partNumber) {
+    errors.push(`partNumber детали «${partId}» должен быть «${lot.partNumber}».`);
+  }
+  if (raw.name !== lot.name) {
+    errors.push(`name детали «${partId}» должно быть «${lot.name}».`);
+  }
+  if (String(raw.colorId) !== String(lot.color.id)) {
+    errors.push(`colorId детали «${partId}» должен быть «${lot.color.id}».`);
+  }
+  if (raw.colorName !== lot.color.name) {
+    errors.push(`colorName детали «${partId}» должно быть «${lot.color.name}».`);
+  }
+  if (lot.color.hex) {
+    if (typeof raw.colorHex !== 'string' || raw.colorHex.toLowerCase() !== lot.color.hex.toLowerCase()) {
+      errors.push(`colorHex детали «${partId}» должен быть «${lot.color.hex}».`);
+    }
+  }
+  if (raw.transparent !== lot.color.transparent) {
+    errors.push(`transparent детали «${partId}» должен быть ${lot.color.transparent ? 'true' : 'false'}.`);
+  }
+  if (raw.rot !== undefined && (!Number.isInteger(raw.rot) || raw.rot < 0 || raw.rot > 3)) {
+    errors.push('rot детали 45300 — целое число от 0 до 3 (поворот на 0/90/180/270°).');
+  }
+  const def = getPartGeometry(lot.partNumber);
+  if (!def) {
+    errors.push(`для детали ${lot.partNumber} не задана геометрия в part-geometry.js.`);
+  } else {
+    const rot = Number.isInteger(raw.rot) ? raw.rot : 0;
+    const expected = footprintForRotation(def, rot);
+    if (brick.w !== expected.w || brick.d !== expected.d) {
+      errors.push(`деталь ${lot.partNumber} при повороте ${rotationDegrees(rot)}° должна занимать ${expected.w}×${expected.d} клеток, указано ${brick.w}×${brick.d}.`);
+    }
+  }
+  return errors;
 }
 
 export function brickCells(brick) {
@@ -93,7 +189,19 @@ export function checkPlacement(model, stepIndex, rawBrick) {
   if (!Number.isInteger(stepIndex) || stepIndex < 0 || stepIndex >= steps.length) {
     return { ok: false, code: 'bad-step', message: 'Такого шага нет.' };
   }
-  if (!isNonEmptyString(brick.color) || !PALETTE[brick.color]) {
+  if (brick.kind === 'base') {
+    if (isInventoryPart(rawBrick)) {
+      return { ok: false, code: 'bad-part', message: 'Основа не может быть деталью набора 45300.' };
+    }
+    if (!isNonEmptyString(brick.color) || !PALETTE[brick.color]) {
+      return { ok: false, code: 'bad-color', message: 'Неизвестный цвет детали.' };
+    }
+  } else if (isInventoryPart(rawBrick)) {
+    const partErrors = inventoryPartErrors(rawBrick, brick);
+    if (partErrors.length > 0) {
+      return { ok: false, code: 'bad-part', message: partErrors[0] };
+    }
+  } else if (!isNonEmptyString(brick.color) || !PALETTE[brick.color]) {
     return { ok: false, code: 'bad-color', message: 'Неизвестный цвет детали.' };
   }
   if (![brick.x, brick.z, brick.y, brick.w, brick.d].every(isInt)) {
@@ -265,6 +373,7 @@ export function validateModel(model) {
         return;
       }
       const brick = normalizeBrick(raw);
+      const inventoryPart = isInventoryPart(raw);
       const kindOk = raw.kind === undefined || raw.kind === 'brick' || raw.kind === 'base';
       if (!kindOk) push(`${where}: kind может быть только «brick» или «base».`);
       const fieldsOk = [brick.x, brick.z, brick.y, brick.w, brick.d].every(isInt);
@@ -272,7 +381,15 @@ export function validateModel(model) {
         push(`${where}: x, z, y, w, d должны быть целыми числами.`);
         return;
       }
-      if (!brick.color || !PALETTE[brick.color]) {
+      if (brick.kind === 'base') {
+        if (inventoryPart) {
+          push(`${where}: основа не может быть деталью набора 45300.`);
+        } else if (!brick.color || !PALETTE[brick.color]) {
+          push(`${where}: неизвестный цвет «${brick.color}». Доступны: ${Object.keys(PALETTE).join(', ')}.`);
+        }
+      } else if (inventoryPart) {
+        for (const error of inventoryPartErrors(raw, brick)) push(`${where}: ${error}`);
+      } else if (!brick.color || !PALETTE[brick.color]) {
         push(`${where}: неизвестный цвет «${brick.color}». Доступны: ${Object.keys(PALETTE).join(', ')}.`);
       }
       if (brick.w < 1 || brick.d < 1) {
@@ -296,7 +413,9 @@ export function validateModel(model) {
       } else {
         if (brick.y < 1) push(`${where}: кирпичик не может стоять на уровне ${brick.y}; минимальный уровень — 1.`);
         if (brick.y > 20) push(`${where}: слишком высокий уровень (максимум 20).`);
-        if (brick.w > 8 || brick.d > 8) push(`${where}: сторона кирпичика не может быть больше 8 штырьков.`);
+        if (!inventoryPart && (brick.w > 8 || brick.d > 8)) {
+          push(`${where}: сторона кирпичика не может быть больше 8 штырьков.`);
+        }
         if (gridOk && (brick.x < 0 || brick.z < 0 || brick.x + brick.w > grid.width || brick.z + brick.d > grid.depth)) {
           push(`${where}: деталь выходит за пределы сетки ${grid.width}×${grid.depth}.`);
         }
@@ -400,6 +519,30 @@ export function getStepParts(step) {
   const groups = new Map();
   for (const raw of step.add || []) {
     const brick = normalizeBrick(raw);
+    if (brick.partId) {
+      const key = `part:${brick.partId}:${brick.rot}`;
+      if (!groups.has(key)) {
+        const def = getPartGeometry(brick.partNumber);
+        groups.set(key, {
+          key,
+          kind: brick.kind,
+          w: brick.w,
+          d: brick.d,
+          partId: brick.partId,
+          partNumber: brick.partNumber,
+          name: brick.name,
+          colorId: brick.colorId,
+          colorName: brick.colorName,
+          colorHex: brick.colorHex,
+          transparent: brick.transparent,
+          rot: brick.rot,
+          shape: def?.shape || 'brick',
+          count: 0
+        });
+      }
+      groups.get(key).count += 1;
+      continue;
+    }
     const key = `${brick.kind}:${brick.w}x${brick.d}:${brick.color}`;
     if (!groups.has(key)) {
       groups.set(key, {
@@ -417,12 +560,16 @@ export function getStepParts(step) {
     if (a.kind !== b.kind) return a.kind === 'base' ? -1 : 1;
     const area = b.w * b.d - a.w * a.d;
     if (area !== 0) return area;
-    return a.color.localeCompare(b.color);
+    return String(a.color || a.partId || '').localeCompare(String(b.color || b.partId || ''));
   });
 }
 
 export function describePart(part) {
   if (part.kind === 'base') return `Основа ${part.w}×${part.d}`;
+  if (part.partId || part.partNumber) {
+    const def = getPartGeometry(part.partNumber);
+    return def?.labelRu || part.name || `Деталь ${part.partNumber || ''}`.trim();
+  }
   return `Кирпич ${part.w}×${part.d}`;
 }
 

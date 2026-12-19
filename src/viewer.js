@@ -279,6 +279,7 @@ export class StepViewer {
         detail,
         index,
         isBase,
+        baseRotationY: solid.rotation.y,
         placement,
         solid,
         ghost,
@@ -344,7 +345,7 @@ export class StepViewer {
       entry.landedAt = null;
       entry.solid.visible = true;
       entry.solid.position.set(entry.placement.cx, entry.placement.cy, entry.placement.cz);
-      entry.solid.rotation.set(0, 0, 0);
+      entry.solid.rotation.set(0, entry.baseRotationY || 0, 0);
       entry.solid.scale.set(1, 1, 1);
       entry.ghost.visible = false;
       entry.cue.visible = false;
@@ -457,7 +458,7 @@ export class StepViewer {
       entry.solid.position.y = placement.cy + (1 - e) * entry.startOffset.y;
       const scale = 0.94 + 0.06 * e;
       entry.solid.scale.set(scale, scale, scale);
-      entry.solid.rotation.set(0, 0, 0);
+      entry.solid.rotation.set(0, entry.baseRotationY || 0, 0);
     } else {
       const k = clamp(local, 0, 1);
       if (k < LAND_POINT) {
@@ -469,13 +470,17 @@ export class StepViewer {
           placement.cy + entry.startOffset.y * back,
           placement.cz + entry.startOffset.z * back
         );
-        entry.solid.rotation.set(0.1 * back, entry.tilt * back, -entry.tilt * 0.35 * back);
+        entry.solid.rotation.set(
+          0.1 * back,
+          (entry.baseRotationY || 0) + entry.tilt * back,
+          -entry.tilt * 0.35 * back
+        );
         entry.solid.scale.set(1, 1, 1);
       } else {
         const q = (k - LAND_POINT) / (1 - LAND_POINT);
         const bounce = Math.sin(q * Math.PI) * (1 - q * 0.55);
         entry.solid.position.set(placement.cx, placement.cy + bounce * 0.075, placement.cz);
-        entry.solid.rotation.set(0, 0, 0);
+        entry.solid.rotation.set(0, entry.baseRotationY || 0, 0);
         entry.solid.scale.set(1 + bounce * 0.045, 1 - bounce * 0.07, 1 + bounce * 0.045);
       }
     }
@@ -487,7 +492,7 @@ export class StepViewer {
       entry.flying = false;
       entry.landedAt = now;
       entry.solid.position.set(placement.cx, placement.cy, placement.cz);
-      entry.solid.rotation.set(0, 0, 0);
+      entry.solid.rotation.set(0, entry.baseRotationY || 0, 0);
       entry.solid.scale.set(1, 1, 1);
       entry.ghost.visible = false;
       entry.cue.visible = false;

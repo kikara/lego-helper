@@ -5,13 +5,13 @@
   "description": "LEGO Helper — пошаговая 3D-инструкция по сборке LEGO-моделей для детей",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/validate-models.mjs",
+    "predev": "node scripts/validate-models.mjs && node scripts/validate-inventory.mjs",
     "dev": "vite --host 0.0.0.0",
-    "prebuild": "node scripts/validate-models.mjs",
+    "prebuild": "node scripts/validate-models.mjs && node scripts/validate-inventory.mjs",
     "build": "vite build",
     "start": "node scripts/serve.mjs",
-    "validate": "node scripts/validate-models.mjs",
-    "test:geometry": "node --test tests/geometry.test.mjs",
+    "validate": "node scripts/validate-models.mjs && node scripts/validate-inventory.mjs",
+    "test:geometry": "node --test tests/geometry.test.mjs tests/inventory.test.mjs",
     "test:e2e": "npm run build && node tests/e2e.mjs",
     "test": "npm run build && npm run test:geometry && node tests/e2e.mjs",
     "covers": "npm run build && node scripts/render-covers.mjs"

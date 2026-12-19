@@ -1,0 +1,1770 @@
+{
+  "schemaVersion": 1,
+  "set": {
+    "number": "45300-1",
+    "name": "LEGO Education WeDo 2.0 Core Set",
+    "year": 2016,
+    "age": "7+",
+    "theme": "WeDo 2.0",
+    "regularQuantity": 284,
+    "buildingQuantity": 280,
+    "storageQuantity": 3,
+    "stickerQuantity": 1,
+    "spareQuantity": 6,
+    "totalQuantity": 290,
+    "uniqueLots": 108,
+    "categories": 30,
+    "colors": 19,
+    "electronicModules": 4,
+    "electronicQuantity": 4
+  },
+  "source": {
+    "name": "Rebrickable",
+    "setUrl": "https://rebrickable.com/sets/45300-1/wedo-20-core-set/",
+    "downloadUrl": "https://rebrickable.com/downloads/",
+    "snapshot": "2026-12-19",
+    "crossChecked": [
+      {
+        "name": "BrickLink",
+        "url": "https://www.bricklink.com/catalogItemInv.asp?S=45300-1",
+        "note": "104 regular lots / 280 parts, 6 extra parts, 4 gear items, 1 book; inventory confirmed Oct 11, 2017 (source: parts list)."
+      },
+      {
+        "name": "Brickset",
+        "url": "https://brickset.com/inventories/45300-1",
+        "note": "280 pieces; inventory obtained from LEGO Customer Services replacement parts page, retrieved Oct 27, 2024."
+      }
+    ]
+  },
+  "updatedAt": "2026-12-20",
+  "parts": [
+    {
+      "id": "298c02-white",
+      "partNumber": "298c02",
+      "name": "Lever Small Base with Black Lever",
+      "category": "Bars, Ladders and Fences",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 1,
+      "electronic": false
+    },
+    {
+      "id": "3004-medium-azure",
+      "partNumber": "3004",
+      "name": "Brick 1 x 2",
+      "category": "Bricks",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 6,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3010-medium-azure",
+      "partNumber": "3010",
+      "name": "Brick 1 x 4",
+      "category": "Bricks",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3003-black",
+      "partNumber": "3003",
+      "name": "Brick 2 x 2",
+      "category": "Bricks",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3003-medium-azure",
+      "partNumber": "3003",
+      "name": "Brick 2 x 2",
+      "category": "Bricks",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3001-bright-light-orange",
+      "partNumber": "3001",
+      "name": "Brick 2 x 4",
+      "category": "Bricks",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3001-medium-azure",
+      "partNumber": "3001",
+      "name": "Brick 2 x 4",
+      "category": "Bricks",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "50950-lime",
+      "partNumber": "50950",
+      "name": "Brick Curved 3 x 1 No Studs",
+      "category": "Bricks Curved",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "93273-medium-azure",
+      "partNumber": "93273",
+      "name": "Brick Curved 4 x 1 Double, No Studs",
+      "category": "Bricks Curved",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "42022-lime",
+      "partNumber": "42022",
+      "name": "Brick Curved 6 x 1",
+      "category": "Bricks Curved",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "42022-trans-light-blue",
+      "partNumber": "42022",
+      "name": "Brick Curved 6 x 1",
+      "category": "Bricks Curved",
+      "kind": "part",
+      "color": {
+        "id": "41",
+        "name": "Trans-Light Blue",
+        "hex": "#AEEFEC",
+        "transparent": true
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3062b-trans-green",
+      "partNumber": "3062b",
+      "name": "Brick Round 1 x 1 Open Stud",
+      "category": "Bricks Round and Cones",
+      "kind": "part",
+      "color": {
+        "id": "34",
+        "name": "Trans-Green",
+        "hex": "#84B68D",
+        "transparent": true
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3062b-trans-red",
+      "partNumber": "3062b",
+      "name": "Brick Round 1 x 1 Open Stud",
+      "category": "Bricks Round and Cones",
+      "kind": "part",
+      "color": {
+        "id": "36",
+        "name": "Trans-Red",
+        "hex": "#C91A09",
+        "transparent": true
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3062b-trans-yellow",
+      "partNumber": "3062b",
+      "name": "Brick Round 1 x 1 Open Stud",
+      "category": "Bricks Round and Cones",
+      "kind": "part",
+      "color": {
+        "id": "46",
+        "name": "Trans-Yellow",
+        "hex": "#F5CD2F",
+        "transparent": true
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3941-trans-light-blue",
+      "partNumber": "3941",
+      "name": "Brick Round 2 x 2 with Axle Hole",
+      "category": "Bricks Round and Cones",
+      "kind": "part",
+      "color": {
+        "id": "41",
+        "name": "Trans-Light Blue",
+        "hex": "#AEEFEC",
+        "transparent": true
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "85984-bright-light-orange",
+      "partNumber": "85984",
+      "name": "Brick Sloped 30° 1 x 2 x 2/3",
+      "category": "Bricks Sloped",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4286-bright-light-orange",
+      "partNumber": "4286",
+      "name": "Brick Sloped 33° 3 x 1",
+      "category": "Bricks Sloped",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3040b-black",
+      "partNumber": "3040b",
+      "name": "Brick Sloped 45° 2 x 1 with Bottom Pin",
+      "category": "Bricks Sloped",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3040b-lime",
+      "partNumber": "3040b",
+      "name": "Brick Sloped 45° 2 x 1 with Bottom Pin",
+      "category": "Bricks Sloped",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "60481-light-bluish-gray",
+      "partNumber": "60481",
+      "name": "Brick Sloped 65° 2 x 1 x 2",
+      "category": "Bricks Sloped",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4287c-lime",
+      "partNumber": "4287c",
+      "name": "Brick Sloped Inverted 33° 3 x 1 with Internal Stopper and No Front Stud Connection",
+      "category": "Bricks Sloped",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3665-bright-light-orange",
+      "partNumber": "3665",
+      "name": "Brick Sloped Inverted 45° 2 x 1",
+      "category": "Bricks Sloped",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "87087-white",
+      "partNumber": "87087",
+      "name": "Brick Special 1 x 1 with Stud on 1 Side",
+      "category": "Bricks Special",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "2458-light-bluish-gray",
+      "partNumber": "2458",
+      "name": "Brick Special 1 x 2 with Pin",
+      "category": "Bricks Special",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "19071-white",
+      "partNumber": "19071",
+      "name": "Hub, We-Do",
+      "category": "Electronics",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": true
+    },
+    {
+      "id": "21980-white",
+      "partNumber": "21980",
+      "name": "Motor, Medium, We-Do 2.0",
+      "category": "Electronics",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": true
+    },
+    {
+      "id": "20844-white",
+      "partNumber": "20844",
+      "name": "Sensor, Motion, We-Do 2.0 2 x 4 x 1",
+      "category": "Electronics",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": true
+    },
+    {
+      "id": "20841-white",
+      "partNumber": "20841",
+      "name": "Sensor, Tilt, We-Do 2.0 2 x 4 x 1",
+      "category": "Electronics",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": true
+    },
+    {
+      "id": "54572-white",
+      "partNumber": "54572",
+      "name": "Storage / Sorting Tray, Dacta, 13 Cups [For New Style Storage Bins]",
+      "category": "Gear Parts",
+      "kind": "storage",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "54190-trans-clear",
+      "partNumber": "54190",
+      "name": "Storage Bin Lid, Dacta [For New Style Trays]",
+      "category": "Gear Parts",
+      "kind": "storage",
+      "color": {
+        "id": "47",
+        "name": "Trans-Clear",
+        "hex": "#FCFCFC",
+        "transparent": true
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "900581-blue",
+      "partNumber": "900581",
+      "name": "Storage Bin, Dacta, Small [New Style]",
+      "category": "Gear Parts",
+      "kind": "storage",
+      "color": {
+        "id": "1",
+        "name": "Blue",
+        "hex": "#0055BF",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "61485-black",
+      "partNumber": "61485",
+      "name": "Turntable 4 x 4 Square Base, Locking",
+      "category": "Hinges, Arms and Turntables",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "18746-bright-light-orange",
+      "partNumber": "18746",
+      "name": "Sports Snowboard Small",
+      "category": "Minifig Accessories",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "98262-red",
+      "partNumber": "98262",
+      "name": "Plant, Flower 2 x 2 - Round [Solid Stud]",
+      "category": "Plants & Trees",
+      "kind": "part",
+      "color": {
+        "id": "4",
+        "name": "Red",
+        "hex": "#C91A09",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4727-bright-green",
+      "partNumber": "4727",
+      "name": "Plant, Flower 2 x 2 Leaves - Angular",
+      "category": "Plants & Trees",
+      "kind": "part",
+      "color": {
+        "id": "10",
+        "name": "Bright Green",
+        "hex": "#4B9F4A",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "15279-bright-green",
+      "partNumber": "15279",
+      "name": "Plant, Grass Stem with Bar Hole [3.2mm]",
+      "category": "Plants & Trees",
+      "kind": "part",
+      "color": {
+        "id": "10",
+        "name": "Bright Green",
+        "hex": "#4B9F4A",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "60479-white",
+      "partNumber": "60479",
+      "name": "Plate 1 x 12",
+      "category": "Plates",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3023-white",
+      "partNumber": "3023",
+      "name": "Plate 1 x 2",
+      "category": "Plates",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 6,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3710-white",
+      "partNumber": "3710",
+      "name": "Plate 1 x 4",
+      "category": "Plates",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3666-white",
+      "partNumber": "3666",
+      "name": "Plate 1 x 6",
+      "category": "Plates",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4282-black",
+      "partNumber": "4282",
+      "name": "Plate 2 x 16",
+      "category": "Plates",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "6141-black",
+      "partNumber": "6141",
+      "name": "Plate Round 1 x 1 with Solid Stud",
+      "category": "Plates Round Curved and Dishes",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 1,
+      "electronic": false
+    },
+    {
+      "id": "4032a-bright-green",
+      "partNumber": "4032a",
+      "name": "Plate Round 2 x 2 with Axle Hole Type 1 (+ Opening)",
+      "category": "Plates Round Curved and Dishes",
+      "kind": "part",
+      "color": {
+        "id": "10",
+        "name": "Bright Green",
+        "hex": "#4B9F4A",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "2654-black",
+      "partNumber": "2654",
+      "name": "Plate Round 2 x 2 with Rounded Bottom [Boat Stud]",
+      "category": "Plates Round Curved and Dishes",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 6,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "60474-medium-azure",
+      "partNumber": "60474",
+      "name": "Plate Round 4 x 4 with Pin Hole",
+      "category": "Plates Round Curved and Dishes",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "44728-white",
+      "partNumber": "44728",
+      "name": "Bracket 1 x 2 - 2 x 2",
+      "category": "Plates Special",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3176-light-bluish-gray",
+      "partNumber": "3176",
+      "name": "Plate Special 3 x 2 with Rounded End, Hole",
+      "category": "Plates Special",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "64799-light-bluish-gray",
+      "partNumber": "64799",
+      "name": "Plate Special 4 x 4 with 2 x 2 Opening",
+      "category": "Plates Special",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "18674-white",
+      "partNumber": "18674",
+      "name": "Plate Special Round 2 x 2 with Center Stud (Jumper Plate)",
+      "category": "Plates Special",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3709-bright-light-orange",
+      "partNumber": "3709",
+      "name": "Technic Plate 2 x 4 [3 Holes]",
+      "category": "Plates Special",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32001-bright-light-orange",
+      "partNumber": "32001",
+      "name": "Technic Plate 2 x 6 [5 Holes]",
+      "category": "Plates Special",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3738-bright-green",
+      "partNumber": "3738",
+      "name": "Technic Plate 2 x 8 [7 Holes]",
+      "category": "Plates Special",
+      "kind": "part",
+      "color": {
+        "id": "10",
+        "name": "Bright Green",
+        "hex": "#4B9F4A",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32059-lime",
+      "partNumber": "32059",
+      "name": "Wedge Plate 4 x 6 Cut Corners",
+      "category": "Plates Wedged",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "45300-no-color-any-color",
+      "partNumber": "45300",
+      "name": "Sticker Sheet for Set 45300-1",
+      "category": "Stickers",
+      "kind": "sticker",
+      "color": {
+        "id": "9999",
+        "name": "[No Color/Any Color]",
+        "hex": null,
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "60169-dark-bluish-gray",
+      "partNumber": "60169",
+      "name": "Chain 16L [21 Links]",
+      "category": "String, Bands and Reels",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "23241-black",
+      "partNumber": "23241",
+      "name": "String Cord Poly, 1.5mm Thickness, 50cm",
+      "category": "String, Bands and Reels",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32012-dark-bluish-gray",
+      "partNumber": "32012",
+      "name": "Technic Reel 3 x 2",
+      "category": "String, Bands and Reels",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "85546-yellow",
+      "partNumber": "85546",
+      "name": "Technic Rubber Belt Large [33mm ID] [Round Cross Section]",
+      "category": "String, Bands and Reels",
+      "kind": "part",
+      "color": {
+        "id": "14",
+        "name": "Yellow",
+        "hex": "#F2CD37",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "85544-red",
+      "partNumber": "85544",
+      "name": "Technic Rubber Belt Medium [24mm ID] [Round Cross Section]",
+      "category": "String, Bands and Reels",
+      "kind": "part",
+      "color": {
+        "id": "4",
+        "name": "Red",
+        "hex": "#C91A09",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3737-black",
+      "partNumber": "3737",
+      "name": "Technic Axle 10",
+      "category": "Technic Axles",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32062-red",
+      "partNumber": "32062",
+      "name": "Technic Axle 2 Notched",
+      "category": "Technic Axles",
+      "kind": "part",
+      "color": {
+        "id": "4",
+        "name": "Red",
+        "hex": "#C91A09",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4519-light-bluish-gray",
+      "partNumber": "4519",
+      "name": "Technic Axle 3",
+      "category": "Technic Axles",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "87083-dark-bluish-gray",
+      "partNumber": "87083",
+      "name": "Technic Axle 4 with Stop",
+      "category": "Technic Axles",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3706-black",
+      "partNumber": "3706",
+      "name": "Technic Axle 6",
+      "category": "Technic Axles",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "44294-light-bluish-gray",
+      "partNumber": "44294",
+      "name": "Technic Axle 7",
+      "category": "Technic Axles",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32524-bright-green",
+      "partNumber": "32524",
+      "name": "Technic Beam 1 x 7 Thick",
+      "category": "Technic Beams",
+      "kind": "part",
+      "color": {
+        "id": "10",
+        "name": "Bright Green",
+        "hex": "#4B9F4A",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32526-bright-green",
+      "partNumber": "32526",
+      "name": "Technic Beam 3 x 5 L-Shape Thick",
+      "category": "Technic Beams",
+      "kind": "part",
+      "color": {
+        "id": "10",
+        "name": "Bright Green",
+        "hex": "#4B9F4A",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3895-lime",
+      "partNumber": "3895",
+      "name": "Technic Brick 1 x 12 [11 Pin Holes]",
+      "category": "Technic Bricks",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3703-lime",
+      "partNumber": "3703",
+      "name": "Technic Brick 1 x 16 [15 Pin Holes]",
+      "category": "Technic Bricks",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3700-lime",
+      "partNumber": "3700",
+      "name": "Technic Brick 1 x 2 [1 Pin Hole]",
+      "category": "Technic Bricks",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32064a-dark-bluish-gray",
+      "partNumber": "32064a",
+      "name": "Technic Brick 1 x 2 with Axle Hole Type 1 [+ Opening] and Bottom Pin",
+      "category": "Technic Bricks",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3701-lime",
+      "partNumber": "3701",
+      "name": "Technic Brick 1 x 4 [3 Pin Holes]",
+      "category": "Technic Bricks",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3702-lime",
+      "partNumber": "3702",
+      "name": "Technic Brick 1 x 8 [7 Pin Holes]",
+      "category": "Technic Bricks",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3713-light-bluish-gray",
+      "partNumber": "3713",
+      "name": "Technic Bush",
+      "category": "Technic Bushes",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 1,
+      "electronic": false
+    },
+    {
+      "id": "32123b-yellow",
+      "partNumber": "32123b",
+      "name": "Technic Bush 1/2 Smooth with Axle Hole Semi-Reduced",
+      "category": "Technic Bushes",
+      "kind": "part",
+      "color": {
+        "id": "14",
+        "name": "Yellow",
+        "hex": "#F2CD37",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 1,
+      "electronic": false
+    },
+    {
+      "id": "32013-white",
+      "partNumber": "32013",
+      "name": "Technic Axle and Pin Connector Angled #1",
+      "category": "Technic Connectors",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32016-medium-azure",
+      "partNumber": "32016",
+      "name": "Technic Axle and Pin Connector Angled #3 - 157.5°",
+      "category": "Technic Connectors",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32192-lime",
+      "partNumber": "32192",
+      "name": "Technic Axle and Pin Connector Angled #4 - 135°",
+      "category": "Technic Connectors",
+      "kind": "part",
+      "color": {
+        "id": "27",
+        "name": "Lime",
+        "hex": "#BBE90B",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "45590-black",
+      "partNumber": "45590",
+      "name": "Technic Axle Connector Double Flexible [Rubber]",
+      "category": "Technic Connectors",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "59443-light-bluish-gray",
+      "partNumber": "59443",
+      "name": "Technic Axle Connector Smooth [with x Hole + Orientation]",
+      "category": "Technic Connectors",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32530-black",
+      "partNumber": "32530",
+      "name": "Technic Pin Connector Plate 1 x 2 x 1 2/3 [Two Holes On Top]",
+      "category": "Technic Connectors",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "62462-bright-green",
+      "partNumber": "62462",
+      "name": "Technic Pin Connector Round [Slotted]",
+      "category": "Technic Connectors",
+      "kind": "part",
+      "color": {
+        "id": "10",
+        "name": "Bright Green",
+        "hex": "#4B9F4A",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32270-black",
+      "partNumber": "32270",
+      "name": "Technic Gear 12 Tooth Double Bevel",
+      "category": "Technic Gears",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "32198-tan",
+      "partNumber": "32198",
+      "name": "Technic Gear 20 Tooth Bevel",
+      "category": "Technic Gears",
+      "kind": "part",
+      "color": {
+        "id": "19",
+        "name": "Tan",
+        "hex": "#E4CD9E",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "18575-black",
+      "partNumber": "18575",
+      "name": "Technic Gear 20 Tooth Double Bevel with Axle Hole Type 1 [+ Opening]",
+      "category": "Technic Gears",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3648b-dark-bluish-gray",
+      "partNumber": "3648b",
+      "name": "Technic Gear 24 Tooth [New Style with Single Axle Hole]",
+      "category": "Technic Gears",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "10928-dark-bluish-gray",
+      "partNumber": "10928",
+      "name": "Technic Gear 8 Tooth [Reinforced]",
+      "category": "Technic Gears",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3743-white",
+      "partNumber": "3743",
+      "name": "Technic Gear Rack 1 x 4",
+      "category": "Technic Gears",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4716-light-bluish-gray",
+      "partNumber": "4716",
+      "name": "Technic Worm Gear",
+      "category": "Technic Gears",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "18651-black",
+      "partNumber": "18651",
+      "name": "Technic Axle Pin 3L with Friction Ridges Lengthwise and 2L Axle",
+      "category": "Technic Pins",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3749-tan",
+      "partNumber": "3749",
+      "name": "Technic Axle Pin without Friction Ridges Lengthwise",
+      "category": "Technic Pins",
+      "kind": "part",
+      "color": {
+        "id": "19",
+        "name": "Tan",
+        "hex": "#E4CD9E",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "2780-black",
+      "partNumber": "2780",
+      "name": "Technic Pin with Friction Ridges Lengthwise and Center Slots",
+      "category": "Technic Pins",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 8,
+      "spareQuantity": 1,
+      "electronic": false
+    },
+    {
+      "id": "32474-bright-light-orange",
+      "partNumber": "32474",
+      "name": "Technic Ball Joint",
+      "category": "Technic Special",
+      "kind": "part",
+      "color": {
+        "id": "191",
+        "name": "Bright Light Orange",
+        "hex": "#F8BB3D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "17114-black",
+      "partNumber": "17114",
+      "name": "Technic Brick Special 2 x 2 with 10.2mm Balls with Holes and Axle Hole",
+      "category": "Technic Special",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "57909b-dark-bluish-gray",
+      "partNumber": "57909b",
+      "name": "Technic Brick Special 2 x 2 with Ball and Axle Hole, with 6 Holes in Ball",
+      "category": "Technic Special",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "92013-trans-light-blue",
+      "partNumber": "92013",
+      "name": "Technic Brick Special 2 x 2 with Ball Socket Wide and Axle Hole",
+      "category": "Technic Special",
+      "kind": "part",
+      "color": {
+        "id": "41",
+        "name": "Trans-Light Blue",
+        "hex": "#AEEFEC",
+        "transparent": true
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "6588-trans-clear",
+      "partNumber": "6588",
+      "name": "Technic Gearbox 2 x 4 x 3 1/3",
+      "category": "Technic Special",
+      "kind": "part",
+      "color": {
+        "id": "47",
+        "name": "Trans-Clear",
+        "hex": "#FCFCFC",
+        "transparent": true
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "3069b-medium-azure",
+      "partNumber": "3069b",
+      "name": "Tile 1 x 2 with Groove",
+      "category": "Tiles",
+      "kind": "part",
+      "color": {
+        "id": "322",
+        "name": "Medium Azure",
+        "hex": "#36AEBF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4162-light-bluish-gray",
+      "partNumber": "4162",
+      "name": "Tile 1 x 8 with Groove",
+      "category": "Tiles",
+      "kind": "part",
+      "color": {
+        "id": "71",
+        "name": "Light Bluish Gray",
+        "hex": "#A0A5A9",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "98138pr0008-white",
+      "partNumber": "98138pr0008",
+      "name": "Tile Round 1 x 1 with Offset Black Eye Print",
+      "category": "Tiles Round and Curved",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 1,
+      "electronic": false
+    },
+    {
+      "id": "14769pr1003-white",
+      "partNumber": "14769pr1003",
+      "name": "Tile Round 2 x 2 with Offset Black Eye Print",
+      "category": "Tiles Round and Curved",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "15535-dark-bluish-gray",
+      "partNumber": "15535",
+      "name": "Tile Special Round 2 x 2 with Hole",
+      "category": "Tiles Special",
+      "kind": "part",
+      "color": {
+        "id": "72",
+        "name": "Dark Bluish Gray",
+        "hex": "#6C6E68",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "96874-orange",
+      "partNumber": "96874",
+      "name": "Brick and Axle Separator v2.0",
+      "category": "Tools",
+      "kind": "part",
+      "color": {
+        "id": "25",
+        "name": "Orange",
+        "hex": "#FE8A18",
+        "transparent": false
+      },
+      "quantity": 1,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "4185-trans-light-blue",
+      "partNumber": "4185",
+      "name": "Technic Wedge Belt Wheel [aka Pulley]",
+      "category": "Wheels and Tyres",
+      "kind": "part",
+      "color": {
+        "id": "41",
+        "name": "Trans-Light Blue",
+        "hex": "#AEEFEC",
+        "transparent": true
+      },
+      "quantity": 6,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "2815-black",
+      "partNumber": "2815",
+      "name": "Technic Wedge Belt Wheel Tire",
+      "category": "Wheels and Tyres",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "92402-black",
+      "partNumber": "92402",
+      "name": "Tyre 30.4 x 14 Offset Tread [Centre Band]",
+      "category": "Wheels and Tyres",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 4,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "56891-black",
+      "partNumber": "56891",
+      "name": "Tyre 37 x 18 R Balloon",
+      "category": "Wheels and Tyres",
+      "kind": "part",
+      "color": {
+        "id": "0",
+        "name": "Black",
+        "hex": "#05131D",
+        "transparent": false
+      },
+      "quantity": 2,
+      "spareQuantity": 0,
+      "electronic": false
+    },
+    {
+      "id": "55982-white",
+      "partNumber": "55982",
+      "name": "Wheel 18mm x 14mm with Axle Hole, Fake Bolts and Shallow Spokes",
+      "category": "Wheels and Tyres",
+      "kind": "part",
+      "color": {
+        "id": "15",
+        "name": "White",
+        "hex": "#FFFFFF",
+        "transparent": false
+      },
+      "quantity": 6,
+      "spareQuantity": 0,
+      "electronic": false
+    }
+  ]
+}

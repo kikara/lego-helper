@@ -1,4 +1,13 @@
-import { PALETTE, DIFFICULTIES, THEMES, describePart, formatStepWord, formatPieceWord } from './geometry.js';
+import {
+  PALETTE,
+  DIFFICULTIES,
+  THEMES,
+  brickColorHex,
+  brickColorName,
+  describePart,
+  formatStepWord,
+  formatPieceWord
+} from './geometry.js';
 
 export const ICONS = {
   arrowRight: '<path d="M4.5 12h15M13 6l6 6-6 6"/>',
@@ -26,7 +35,10 @@ export const ICONS = {
   rotate: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V10h5.5"/>',
   back: '<path d="M10 5l-7 7 7 7M3 12h18"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M4.5 17l5-4.5 3.5 3 3-2.5 4 3.5"/>',
-  stud: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>'
+  stud: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/>',
+  bolt: '<path d="M13.2 2.8L4.8 13.4h6.1l-.9 7.8 8.4-10.6h-6.1z"/>',
+  box: '<path d="M4 7.5l8-4 8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/>'
 };
 
 export function icon(name, className = 'icon') {
@@ -70,27 +82,29 @@ export function shade(hex, percent) {
 
 /** Визуальная деталь для списка: вид сверху с настоящими штырьками w×d. */
 export function brickChip(part) {
-  const color = PALETTE[part.color]?.hex || '#FF8B3D';
+  const color = brickColorHex(part);
   const maxSide = Math.max(part.w, part.d);
-  const cell = Math.max(6, Math.min(16, Math.floor(54 / maxSide)));
+  const cell = maxSide > 8 ? Math.max(3, Math.floor(48 / maxSide)) : Math.max(6, Math.min(16, Math.floor(54 / maxSide)));
   const light = shade(color, 14);
   const dark = shade(color, -18);
+  const shapeClass = part.shape ? ` brick-chip--${part.shape}` : '';
   const studs = Array.from({ length: part.w * part.d }, () => '<i class="chip-stud"></i>').join('');
   return `
-    <span class="brick-chip ${part.kind === 'base' ? 'brick-chip--base' : ''}" aria-hidden="true"
+    <span class="brick-chip ${part.kind === 'base' ? 'brick-chip--base' : ''}${shapeClass}" aria-hidden="true"
       style="--cols:${part.w}; --rows:${part.d}; --chip-cell:${cell}px; --chip:${color}; --chip-light:${light}; --chip-dark:${dark};">
       <span class="brick-chip-body">${studs}</span>
     </span>`;
 }
 
 export function partMarkup(part) {
-  const colorName = PALETTE[part.color]?.name || part.color;
+  const colorName = brickColorName(part);
+  const sourceName = part.partId ? ` · № ${part.partNumber}` : '';
   return `
     <li class="part-row">
       ${brickChip(part)}
       <span class="part-info">
         <b>${escapeHtml(describePart(part))}</b>
-        <small>${escapeHtml(colorName)}</small>
+        <small>${escapeHtml(colorName)}${escapeHtml(sourceName)}</small>
       </span>
       <span class="part-qty" aria-label="Количество: ${part.count}">×${part.count}</span>
     </li>`;

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { PALETTE } from './geometry.js';
+import { WHEEL_SHAPES, getPartGeometry, partHeight } from './part-geometry.js';
+import { buildInventoryPart } from './part-meshes.js';
 
 export const BRICK_HEIGHT = 1.2;
 export const BASE_HEIGHT = 0.4;
@@ -63,6 +65,7 @@ export class BrickFactory {
     this.bodyGeometryCache = new Map();
     this.lineGeometryCache = new Map();
     this.materialCache = new Map();
+    this.partGeometryCache = new Map();
     this.cueGeometryCache = new Map();
     this.studGeometry = createStudGeometry();
     this.ringGeometry = new THREE.TorusGeometry(0.29, 0.055, 8, 28);
@@ -127,9 +130,12 @@ export class BrickFactory {
     return this.lineGeometryCache.get(key);
   }
 
-  material(colorId, variant = 'solid') {
-    const hex = PALETTE[colorId]?.hex || '#FF8B3D';
-    const key = `${hex}:${variant}`;
+  material(colorRef, variant = 'solid', transparent = false) {
+    const hex =
+      typeof colorRef === 'string' && colorRef.startsWith('#')
+        ? colorRef
+        : PALETTE[colorRef]?.hex || '#FF8B3D';
+    const key = `${hex}:${variant}:${transparent ? 1 : 0}`;
     if (!this.materialCache.has(key)) {
       let material;
       if (variant === 'ghost') {
@@ -152,6 +158,15 @@ export class BrickFactory {
           depthWrite: false,
           envMapIntensity: 0.35
         });
+      } else if (transparent) {
+        material = new THREE.MeshStandardMaterial({
+          color: hex,
+          roughness: 0.18,
+          metalness: 0,
+          transparent: true,
+          opacity: 0.66,
+          envMapIntensity: 0.95
+        });
       } else {
         material = new THREE.MeshStandardMaterial({
           color: hex,
@@ -167,6 +182,7 @@ export class BrickFactory {
 
   /** Группа детали с началом координат в её геометрическом центре. */
   createBrick(brick, grid, variant = 'solid') {
+    if (brick.partId) return this.createInventoryPart(brick, grid, variant);
     const p = placementFor(brick, grid);
     const group = new THREE.Group();
     group.name = `brick-${brick.kind}-${brick.color}`;
@@ -211,6 +227,42 @@ export class BrickFactory {
 
     group.position.set(p.cx, p.cy, p.cz);
     group.userData = { brick, placement: p, body, studs, variant };
+    return group;
+  }
+
+  createInventoryPart(brick, grid, variant = 'solid') {
+    const def = getPartGeometry(brick.partNumber);
+    const p = placementFor(brick, grid);
+    const group = new THREE.Group();
+    group.name = `part-${brick.partNumber}-${brick.colorName || brick.colorId || ''}`;
+    group.position.set(p.cx, p.cy, p.cz);
+    group.rotation.y = ((Number.isInteger(brick.rot) ? brick.rot : 0) % 4) * (Math.PI / 2);
+    if (!def) {
+      // Без описания геометрии показываем хотя бы цветной параллелепипед.
+      const body = new THREE.Mesh(
+        this.bodyGeometry(p.w, p.h, p.d),
+        this.material(brick.colorHex || '#FF8B3D', variant === 'ghost' ? 'ghost' : 'solid', Boolean(brick.transparent))
+      );
+      body.castShadow = variant !== 'ghost';
+      body.receiveShadow = variant !== 'ghost';
+      group.add(body);
+      group.userData = { brick, placement: p, body, variant };
+      return group;
+    }
+    buildInventoryPart(this, group, brick, def, {
+      placement: p,
+      logicalH: p.h,
+      variant,
+      cache: this.partGeometryCache
+    });
+    if (variant === 'ghost') {
+      const vh = Math.max(0.16, partHeight(def) * p.h);
+      const edges = new THREE.LineSegments(this.edgeGeometry(def.w, vh, def.d), this.materials.ghostEdge);
+      edges.position.y = -p.h / 2 + vh / 2;
+      edges.renderOrder = 3;
+      group.add(edges);
+    }
+    group.userData = { brick, placement: p, variant, definition: def };
     return group;
   }
 
@@ -267,6 +319,7 @@ export class BrickFactory {
   dispose() {
     for (const geometry of this.bodyGeometryCache.values()) geometry.dispose();
     for (const geometry of this.lineGeometryCache.values()) geometry.dispose();
+    for (const geometry of this.partGeometryCache.values()) geometry.dispose();
     for (const geometry of this.cueGeometryCache.values()) geometry.dispose();
     for (const material of this.materialCache.values()) material.dispose();
     this.studGeometry.dispose();
@@ -339,6 +392,18 @@ export function setupScene(renderer, { transparent = true, shadowOpacity = 0.17 
   return { scene, lights: { hemi, key, fill, rim }, ground, environment: envTarget };
 }
 
+/** Визуальная высота детали над её логическим низом в мировых единицах. */
+export function partVisualHeight(brick) {
+  if (!brick?.partId) return BRICK_HEIGHT;
+  const def = getPartGeometry(brick.partNumber);
+  if (!def) return BRICK_HEIGHT;
+  if (WHEEL_SHAPES.has(def.shape)) {
+    const radius = Math.min(def.d / 2 - 0.06, 2.0);
+    return radius * 2;
+  }
+  return partHeight(def) * BRICK_HEIGHT;
+}
+
 /**
  * Точки реальных деталей (углы кирпичиков и верхушек штырьков) для точной
  * подгонки камеры. В отличие от габаритного параллелепипеда, не оставляют
@@ -351,7 +416,10 @@ export function modelFitPoints(model, geometry, { upToStep = Infinity, headroom 
   for (const item of geometry.placements) {
     if (item.stepIndex > upToStep) continue;
     const p = placementFor(item.brick, model.grid);
-    const top = p.top + STUD_HEIGHT;
+    const visualHeight = item.brick.partId
+      ? Math.max(p.h + STUD_HEIGHT, partVisualHeight(item.brick))
+      : p.h + STUD_HEIGHT;
+    const top = p.bottom + visualHeight;
     maxY = Math.max(maxY, top);
     const hx = p.w / 2 + 0.06;
     const hz = p.d / 2 + 0.06;
