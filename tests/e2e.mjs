@@ -24,7 +24,9 @@ import { loadPlaywright, chromiumExecutable, CHROMIUM_ARGS } from '../scripts/pl
 import { startServer } from '../scripts/serve.mjs';
 import {
   PALETTE,
+  brickColorName,
   countPieces,
+  describePart,
   getStepParts,
   stepConnectionSummary,
   validateModel
@@ -286,12 +288,20 @@ async function verifyStepUi(page, model, stepIndex, { mobile = false } = {}) {
   check(ui.parts.length === expectedParts.length, `${stepLabel}: строк в списке деталей — ${expectedParts.length}`, `получено ${ui.parts.length}`);
   let totalQty = 0;
   for (const part of expectedParts) {
-    const colorName = PALETTE[part.color].name;
+    const colorName = brickColorName(part);
     const sizeText = `${part.w}×${part.d}`;
     const kindText = part.kind === 'base' ? 'Основа' : 'Кирпич';
-    const row = ui.parts.find((item) => item.info.includes(kindText) && item.info.includes(sizeText) && item.info.includes(colorName));
-    check(Boolean(row), `${stepLabel}: в списке есть ${kindText} ${sizeText} (${colorName})`);
-    check(row && row.qty === `×${part.count}`, `${stepLabel}: количество ${kindText} ${sizeText} — ×${part.count}`, row?.qty);
+    const partName = describePart(part);
+    const row = part.partId
+      ? ui.parts.find(
+          (item) =>
+            item.info.includes(partName) &&
+            item.info.includes(colorName) &&
+            item.info.includes(`№ ${part.partNumber}`)
+        )
+      : ui.parts.find((item) => item.info.includes(kindText) && item.info.includes(sizeText) && item.info.includes(colorName));
+    check(Boolean(row), `${stepLabel}: в списке есть ${part.partId ? `${partName} (${colorName}, № ${part.partNumber})` : `${kindText} ${sizeText} (${colorName})`}`);
+    check(row && row.qty === `×${part.count}`, `${stepLabel}: количество ${partName} — ×${part.count}`, row?.qty);
     check(row && row.chip && row.studs === part.w * part.d, `${stepLabel}: чип ${sizeText} показывает ${part.w * part.d} штырьков`, row ? `${row.studs}` : 'нет');
     totalQty += Number.parseInt(row?.qty.replace('×', '') || '0', 10);
   }
@@ -343,7 +353,7 @@ try {
     [...document.querySelectorAll('.card-cover-img, .hero-cover img')].every((img) => img.complete && img.naturalWidth > 0)
   );
   const cardCount = await catalogPage.locator('.model-card').count();
-  check(cardCount === 3, 'Картотека содержит 3 модели из внешнего JSON', `найдено ${cardCount}`);
+  check(cardCount === 4, 'Картотека содержит 4 модели из внешнего JSON', `найдено ${cardCount}`);
   const cardInfo = await catalogPage.locator('.model-card').evaluateAll((cards) =>
     cards.map((card) => ({
       id: card.dataset.modelId,
@@ -353,14 +363,14 @@ try {
     }))
   );
   check(
-    cardInfo.map((card) => card.id).join(',') === 'fox,robot,boat',
+    cardInfo.map((card) => card.id).join(',') === 'fox,robot,boat,racing',
     'Порядок и id карточек совпадают с JSON',
     JSON.stringify(cardInfo)
   );
   check(cardInfo.every((card) => card.coverOk), 'У всех карточек загружены иллюстрированные 3D-обложки');
   const catalogText = await catalogPage.locator('.catalog-page').innerText();
   check(catalogText.includes('Собирай LEGO') && catalogText.includes('без путаницы'), 'Русский заголовок hero на месте');
-  check(catalogText.includes('Лисичка-путешественница') && catalogText.includes('Робот-садовник') && catalogText.includes('Кораблик мечты'), 'Названия моделей на русском');
+  check(catalogText.includes('Лисичка-путешественница') && catalogText.includes('Робот-садовник') && catalogText.includes('Кораблик мечты') && catalogText.includes('Гоночная машина'), 'Названия моделей на русском');
   await noHorizontalOverflow(catalogPage, 'Каталог desktop');
 
   // Проверяем, что все ресурсы локальные (шрифты, Three.js, обложки).
@@ -535,12 +545,12 @@ try {
   await catalogPage.waitForTimeout(350);
   await catalogPage.locator('.finish-actions a[href="#/"]').click();
   await catalogPage.waitForSelector('.model-card');
-  check(new URL(catalogPage.url()).hash === '#/' && (await catalogPage.locator('.model-card').count()) === 3, '«В картотеку» с финиша возвращает к списку моделей');
+  check(new URL(catalogPage.url()).hash === '#/' && (await catalogPage.locator('.model-card').count()) === 4, '«В картотеку» с финиша возвращает к списку моделей');
   await catalogPage.close();
 
   // --------------------------------------------------------------------------
   section('5. Робот и кораблик: каждый шаг, каждая анимация, каждый список деталей');
-  for (const modelId of ['robot', 'boat']) {
+  for (const modelId of ['robot', 'boat', 'racing']) {
     const model = modelsById.get(modelId);
     const page = await desktopContext.newPage();
     attachDiagnostics(page, `desktop-${modelId}`);
@@ -569,7 +579,8 @@ try {
       `${model.name}: последний шаг ведёт к «Готово!»`,
       JSON.stringify(stats)
     );
-    await savePng(page, modelId === 'robot' ? '08-robot-final-desktop.png' : '09-boat-final-desktop.png', { fullPage: true });
+    const finalShot = modelId === 'robot' ? '08-robot-final-desktop.png' : modelId === 'boat' ? '09-boat-final-desktop.png' : '09b-racing-final-desktop.png';
+    await savePng(page, finalShot, { fullPage: true });
     // Проверим кнопку «Назад» на последнем шаге.
     await page.locator('.stage-arrow--prev').click();
     await waitForStepDoneOnNavigation(page, model.steps.length - 2);
@@ -643,7 +654,7 @@ try {
   check(headerBoxes.buttonRight <= headerBoxes.viewport - 8, 'Mobile: кнопка мастера помещается в шапке');
   check(headerBoxes.optionalHidden, 'Mobile: второстепенные ссылки шапки скрыты');
   const mobileCards = await mobile.locator('.model-card').evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().width));
-  check(mobileCards.length === 3 && mobileCards.every((width) => width > 330 && width <= 390), 'Mobile: карточки моделей занимают всю ширину колонки', mobileCards.join(','));
+  check(mobileCards.length === 4 && mobileCards.every((width) => width > 330 && width <= 390), 'Mobile: карточки моделей занимают всю ширину колонки', mobileCards.join(','));
   await savePng(mobile, '12-catalog-mobile.png');
 
   await mobile.locator('.model-card[data-model-id="boat"] [data-open-model]').tap();
@@ -719,7 +730,7 @@ try {
   await savePng(mobile, '16-finish-mobile.png');
   await mobile.locator('.finish-actions a[href="#/"]').tap();
   await mobile.waitForSelector('.model-card');
-  check(new URL(mobile.url()).hash === '#/' && (await mobile.locator('.model-card').count()) === 3, 'Mobile: с финиша можно вернуться в картотеку');
+  check(new URL(mobile.url()).hash === '#/' && (await mobile.locator('.model-card').count()) === 4, 'Mobile: с финиша можно вернуться в картотеку');
 
   // Мастер на мобильном: касаниями ставим основу и кирпичик, смотрим превью.
   await mobile.goto(`${baseUrl}/#/studio`, { waitUntil: 'networkidle' });
@@ -990,13 +1001,13 @@ try {
 
   const libraryAfterSave = JSON.parse(await readFile(dataFile, 'utf8'));
   const savedModel = libraryAfterSave.models.find((model) => model.id === newId);
-  check(libraryAfterSave.models.length === 4 && Boolean(savedModel), 'Локальный JSON картотеки дополнен новой моделью (3 → 4)');
+  check(libraryAfterSave.models.length === 5 && Boolean(savedModel), 'Локальный JSON картотеки дополнен новой моделью (4 → 5)');
   check(savedModel && validateModel(savedModel).ok, 'Сохранённая в JSON модель проходит проверку геометрии');
 
   // Возврат в каталог: новая модель без обложки получает живое 3D-превью.
   await studio.goto(`${baseUrl}/#/`, { waitUntil: 'networkidle' });
   await studio.waitForSelector('.model-card');
-  await studio.waitForFunction(() => document.querySelectorAll('.model-card').length === 4);
+  await studio.waitForFunction(() => document.querySelectorAll('.model-card').length === 5);
   const newCard = studio.locator(`.model-card[data-model-id="${newId}"]`);
   await newCard.scrollIntoViewIfNeeded();
   await newCard.locator('.card-cover.is-live canvas').waitFor({ timeout: 8000 });
@@ -1489,8 +1500,8 @@ try {
   const libraryAfterInv = JSON.parse(await readFile(dataFile, 'utf8'));
   const savedInvModel = libraryAfterInv.models.find((model) => model.id === invModelId);
   check(
-    libraryAfterInv.models.length === 5 && Boolean(savedInvModel) && validateModel(savedInvModel).ok,
-    'Мастер 45300: временная картотека дополнена 5-й моделью, JSON проходит проверку'
+    libraryAfterInv.models.length === 6 && Boolean(savedInvModel) && validateModel(savedInvModel).ok,
+    'Мастер 45300: временная картотека дополнена 6-й моделью, JSON проходит проверку'
   );
   check(
     savedInvModel.steps[0].add.some((brick) => brick.partId === '3001-bright-light-orange' && brick.rot === 1 && brick.colorHex === '#F8BB3D') &&
@@ -1500,7 +1511,7 @@ try {
 
   // Возврат в каталог: новая модель получает живое 3D-превью с деталями набора, затем снова открывается.
   await studioInv.goto(`${baseUrl}/#/`, { waitUntil: 'networkidle' });
-  await studioInv.waitForFunction(() => document.querySelectorAll('.model-card').length === 5);
+  await studioInv.waitForFunction(() => document.querySelectorAll('.model-card').length === 6);
   const invCard = studioInv.locator(`.model-card[data-model-id="${invModelId}"]`);
   await invCard.scrollIntoViewIfNeeded();
   await invCard.locator('.card-cover.is-live canvas').waitFor({ timeout: 8000 });

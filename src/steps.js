@@ -255,7 +255,9 @@ export function createStepsController(container, ctx, { model, validation, initi
     clickBadge.innerHTML =
       payload.brick.kind === 'base'
         ? `${icon('check')}<span>Основа на месте!</span>`
-        : `${icon('sparkles')}<span>Щёлк! ${formatStuds(payload.studs)}</span>`;
+        : !payload.studs
+          ? `${icon('check')}<span>Деталь на столе!</span>`
+          : `${icon('sparkles')}<span>Щёлк! ${formatStuds(payload.studs)}</span>`;
     clickBadge.classList.remove('is-showing');
     // Перезапуск CSS-анимации «щелчка».
     void clickBadge.offsetWidth;
@@ -310,7 +312,7 @@ export function createStepsController(container, ctx, { model, validation, initi
     root.querySelector('.js-task-title').textContent = step.title;
     root.querySelector('.js-task-hint').textContent =
       step.hint || 'Поставь новые детали на место, как показано в анимации.';
-    root.querySelector('.js-connection-text').textContent = connectionLabel(summary.studs);
+    root.querySelector('.js-connection-text').textContent = summary.studs ? connectionLabel(summary.studs) : 'Разложи детали на столе';
     root.querySelector('.js-parts-count').textContent = `${step.add.length} шт.`;
     root.querySelector('.js-parts-list').innerHTML = parts.map(partMarkup).join('');
     root.querySelector('.js-tip').textContent = TIPS[stepIndex % TIPS.length];

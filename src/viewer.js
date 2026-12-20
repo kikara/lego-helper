@@ -161,7 +161,7 @@ export class StepViewer {
     this.geometry = geometry;
     this.fit = modelFitPoints(model, geometry);
     this.fittedStep = null;
-    this.maxDistance = Math.max(34, model.grid.width * 5);
+    this.maxDistance = Math.max(34, Math.max(model.grid.width, model.grid.depth) * 5);
     this.controls.maxDistance = this.maxDistance;
     this.hasUserMoved = false;
     this.cameraTween = null;

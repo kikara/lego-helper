@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Картотека LEGO Helper",
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-20",
   "models": [
     {
       "schemaVersion": 1,
@@ -266,6 +266,116 @@
           "hint": "Последняя деталь — красный флажок на макушке мачты. Кораблик готов к плаванию!",
           "add": [
             { "color": "red", "x": 4, "z": 4, "y": 8, "w": 2, "d": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "racing",
+      "name": "Гоночная машина",
+      "subtitle": "Урок 24 · Машина",
+      "description": "Собери гоночную машину из урока 24 «Гонки»: длинное шасси, нос с датчиком, мотор с ремнём и большие колёса. Разгоняйся к финишу!",
+      "theme": "sunset",
+      "difficulty": "hard",
+      "age": "7+",
+      "cover": "covers/racing.png",
+      "finishMessage": "Гоночная машина собрана! Ремень натянут, колёса на месте — можно устраивать гонки!",
+      "grid": { "width": 16, "depth": 26, "baseplate": false },
+      "steps": [
+        {
+          "title": "Длинное шасси",
+          "hint": "Положи две балки 1×16 рядом. Под последние четыре шипа обеих балок подложи серую рамку. На передние углы рамки поставь жёлтые скосы узкой частью вниз. Выступы должны выходить за край рамки на один шип к носу.",
+          "photo": "photos/racing-step-1.jpg",
+          "add": [
+            { "partId": "3703-lime", "partNumber": "3703", "name": "Technic Brick 1 x 16 [15 Pin Holes]", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 7, "z": 2, "y": 1, "w": 1, "d": 16, "pose": {"x": -0.5, "y": 2, "z": 1, "h": 1.2, "turn": 0} },
+            { "partId": "3703-lime", "partNumber": "3703", "name": "Technic Brick 1 x 16 [15 Pin Holes]", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 8, "z": 2, "y": 1, "w": 1, "d": 16, "pose": {"x": 0.5, "y": 2, "z": 1, "h": 1.2, "turn": 0} },
+            { "partId": "64799-light-bluish-gray", "partNumber": "64799", "name": "Plate Special 4 x 4 with 2 x 2 Opening", "colorId": "71", "colorName": "Light Bluish Gray", "colorHex": "#A0A5A9", "transparent": false, "rot": 0, "x": 6, "z": 13, "y": 2, "w": 4, "d": 4, "pose": {"x": 0, "y": 1.2, "z": -5, "h": 0.4, "turn": 0} },
+            { "partId": "3665-bright-light-orange", "partNumber": "3665", "name": "Brick Sloped Inverted 45° 2 x 1", "colorId": "191", "colorName": "Bright Light Orange", "colorHex": "#F8BB3D", "transparent": false, "rot": 0, "x": 6, "z": 13, "y": 3, "w": 1, "d": 2, "pose": {"x": -1.5, "y": 2, "z": -3, "h": 1.2, "turn": 0} },
+            { "partId": "3665-bright-light-orange", "partNumber": "3665", "name": "Brick Sloped Inverted 45° 2 x 1", "colorId": "191", "colorName": "Bright Light Orange", "colorHex": "#F8BB3D", "transparent": false, "rot": 0, "x": 9, "z": 15, "y": 3, "w": 1, "d": 2, "pose": {"x": 1.5, "y": 2, "z": -3, "h": 1.2, "turn": 0} }
+          ]
+        },
+        {
+          "title": "Переднее крыло и датчик",
+          "hint": "Под носом закрепи жёлтую пластину вдоль балок, а зелёную поставь поперёк. Добавь жёлтые скосы по центру, голубые плитки и салатовые дуги по краям. Поставь датчик линзами вперёд.",
+          "photo": "photos/racing-step-2.jpg",
+          "add": [
+            { "partId": "3738-bright-green", "partNumber": "3738", "name": "Technic Plate 2 x 8 [7 Holes]", "colorId": "10", "colorName": "Bright Green", "colorHex": "#4B9F4A", "transparent": false, "rot": 1, "x": 4, "z": 0, "y": 1, "w": 8, "d": 2, "pose": {"x": 0, "y": 1.2, "z": 11, "h": 0.4, "turn": 1} },
+            { "partId": "32001-bright-light-orange", "partNumber": "32001", "name": "Technic Plate 2 x 6 [5 Holes]", "colorId": "191", "colorName": "Bright Light Orange", "colorHex": "#F8BB3D", "transparent": false, "rot": 1, "x": 5, "z": 0, "y": 2, "w": 6, "d": 2, "pose": {"x": 0, "y": 1.2, "z": 7, "h": 0.4, "turn": 0} },
+            { "partId": "3069b-medium-azure", "partNumber": "3069b", "name": "Tile 1 x 2 with Groove", "colorId": "322", "colorName": "Medium Azure", "colorHex": "#36AEBF", "transparent": false, "rot": 0, "x": 4, "z": 0, "y": 2, "w": 1, "d": 2, "pose": {"x": -2, "y": 1.6, "z": 10.5, "h": 0.4, "turn": 1} },
+            { "partId": "3069b-medium-azure", "partNumber": "3069b", "name": "Tile 1 x 2 with Groove", "colorId": "322", "colorName": "Medium Azure", "colorHex": "#36AEBF", "transparent": false, "rot": 0, "x": 11, "z": 0, "y": 2, "w": 1, "d": 2, "pose": {"x": 2, "y": 1.6, "z": 10.5, "h": 0.4, "turn": 1} },
+            { "partId": "20844-white", "partNumber": "20844", "name": "Sensor, Motion, We-Do 2.0 2 x 4 x 1", "colorId": "15", "colorName": "White", "colorHex": "#FFFFFF", "transparent": false, "rot": 0, "x": 7, "z": 0, "y": 3, "w": 2, "d": 4, "pose": {"x": 0, "y": 3.2, "z": 7, "h": 1.2, "turn": 0} },
+            { "partId": "50950-lime", "partNumber": "50950", "name": "Brick Curved 3 x 1 No Studs", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 5, "z": 0, "y": 3, "w": 1, "d": 3, "pose": {"x": -3.5, "y": 1.9, "z": 10.5, "h": 1, "turn": 0} },
+            { "partId": "50950-lime", "partNumber": "50950", "name": "Brick Curved 3 x 1 No Studs", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 10, "z": 0, "y": 3, "w": 1, "d": 3, "pose": {"x": 3.5, "y": 1.9, "z": 10.5, "h": 1, "turn": 0} },
+            { "partId": "4286-bright-light-orange", "partNumber": "4286", "name": "Brick Sloped 33° 3 x 1", "colorId": "191", "colorName": "Bright Light Orange", "colorHex": "#F8BB3D", "transparent": false, "rot": 0, "x": 6, "z": 0, "y": 3, "w": 1, "d": 3, "pose": {"x": -0.5, "y": 2, "z": 10.5, "h": 1.2, "turn": 0} },
+            { "partId": "4286-bright-light-orange", "partNumber": "4286", "name": "Brick Sloped 33° 3 x 1", "colorId": "191", "colorName": "Bright Light Orange", "colorHex": "#F8BB3D", "transparent": false, "rot": 0, "x": 9, "z": 0, "y": 3, "w": 1, "d": 3, "pose": {"x": 0.5, "y": 2, "z": 10.5, "h": 1.2, "turn": 0} }
+          ]
+        },
+        {
+          "title": "Задний мост",
+          "hint": "На нижнюю пластину поставь две балки 1×12 и четыре перевёрнутых скоса. От свободного конца каждой балки отсчитай 7-е отверстие из 11. Вставь оси, соедини их муфтой и надень втулки снаружи.",
+          "photo": "photos/racing-step-3.jpg",
+          "add": [
+            { "partId": "3895-lime", "partNumber": "3895", "name": "Technic Brick 1 x 12 [11 Pin Holes]", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 5, "z": 14, "y": 1, "w": 1, "d": 12, "pose": {"x": -1.5, "y": 2, "z": -11, "h": 1.2, "turn": 0} },
+            { "partId": "3895-lime", "partNumber": "3895", "name": "Technic Brick 1 x 12 [11 Pin Holes]", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 10, "z": 14, "y": 1, "w": 1, "d": 12, "pose": {"x": 1.5, "y": 2, "z": -11, "h": 1.2, "turn": 0} },
+            { "partId": "32059-lime", "partNumber": "32059", "name": "Wedge Plate 4 x 6 Cut Corners", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 6, "z": 18, "y": 1, "w": 4, "d": 6, "pose": {"x": 0, "y": 1.2, "z": -15, "h": 0.4, "turn": 1} },
+            { "partId": "4287c-lime", "partNumber": "4287c", "name": "Brick Sloped Inverted 33° 3 x 1 with Internal Stopper and No Front Stud Connection", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 6, "z": 18, "y": 2, "w": 1, "d": 3, "pose": {"x": -0.5, "y": 2, "z": -15.5, "h": 1.2, "turn": 2} },
+            { "partId": "4287c-lime", "partNumber": "4287c", "name": "Brick Sloped Inverted 33° 3 x 1 with Internal Stopper and No Front Stud Connection", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 6, "z": 21, "y": 2, "w": 1, "d": 3, "pose": {"x": 0.5, "y": 2, "z": -15.5, "h": 1.2, "turn": 2} },
+            { "partId": "4287c-lime", "partNumber": "4287c", "name": "Brick Sloped Inverted 33° 3 x 1 with Internal Stopper and No Front Stud Connection", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 9, "z": 18, "y": 2, "w": 1, "d": 3, "pose": {"x": -2.5, "y": 2, "z": -15.5, "h": 1.2, "turn": 2} },
+            { "partId": "4287c-lime", "partNumber": "4287c", "name": "Brick Sloped Inverted 33° 3 x 1 with Internal Stopper and No Front Stud Connection", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 9, "z": 21, "y": 2, "w": 1, "d": 3, "pose": {"x": 2.5, "y": 2, "z": -15.5, "h": 1.2, "turn": 2} },
+            { "partId": "3706-black", "partNumber": "3706", "name": "Technic Axle 6", "colorId": "0", "colorName": "Black", "colorHex": "#05131D", "transparent": false, "rot": 1, "x": 1, "z": 17, "y": 2, "w": 6, "d": 1, "pose": {"x": -3, "y": 2, "z": -12, "h": 0.34, "turn": 1} },
+            { "partId": "3706-black", "partNumber": "3706", "name": "Technic Axle 6", "colorId": "0", "colorName": "Black", "colorHex": "#05131D", "transparent": false, "rot": 1, "x": 7, "z": 17, "y": 2, "w": 6, "d": 1, "pose": {"x": 3, "y": 2, "z": -12, "h": 0.34, "turn": 1} },
+            { "partId": "3713-light-bluish-gray", "partNumber": "3713", "name": "Technic Bush", "colorId": "71", "colorName": "Light Bluish Gray", "colorHex": "#A0A5A9", "transparent": false, "rot": 0, "x": 3, "z": 17, "y": 3, "w": 1, "d": 1, "pose": {"x": -2.5, "y": 2, "z": -12, "h": 0.8, "turn": 0, "w": 1, "d": 0.8} },
+            { "partId": "3713-light-bluish-gray", "partNumber": "3713", "name": "Technic Bush", "colorId": "71", "colorName": "Light Bluish Gray", "colorHex": "#A0A5A9", "transparent": false, "rot": 0, "x": 10, "z": 17, "y": 3, "w": 1, "d": 1, "pose": {"x": 2.5, "y": 2, "z": -12, "h": 0.8, "turn": 0, "w": 1, "d": 0.8} },
+            { "partId": "59443-light-bluish-gray", "partNumber": "59443", "name": "Technic Axle Connector Smooth [with x Hole + Orientation]", "colorId": "71", "colorName": "Light Bluish Gray", "colorHex": "#A0A5A9", "transparent": false, "rot": 0, "x": 6, "z": 17, "y": 3, "w": 1, "d": 1, "pose": {"x": 0, "y": 2, "z": -12, "h": 0.8, "turn": 0, "w": 2, "d": 0.8} }
+          ]
+        },
+        {
+          "title": "Крепление мотора",
+          "hint": "Закрой мост второй пластиной. Поставь белые пластинки и жёлтые скосы. Закрепи мотор поперёк машины, вставь короткую ось и надень полувтулку.",
+          "photo": "photos/racing-step-4.jpg",
+          "add": [
+            { "partId": "32059-lime", "partNumber": "32059", "name": "Wedge Plate 4 x 6 Cut Corners", "colorId": "27", "colorName": "Lime", "colorHex": "#BBE90B", "transparent": false, "rot": 0, "x": 6, "z": 18, "y": 3, "w": 4, "d": 6, "pose": {"x": 0, "y": 2.8, "z": -15, "h": 0.4, "turn": 1} },
+            { "partId": "21980-white", "partNumber": "21980", "name": "Motor, Medium, We-Do 2.0", "colorId": "15", "colorName": "White", "colorHex": "#FFFFFF", "transparent": false, "rot": 0, "x": 7, "z": 18, "y": 4, "w": 2, "d": 4, "pose": {"x": 0, "y": 4.6, "z": -17, "h": 2.4, "turn": 1} },
+            { "partId": "3023-white", "partNumber": "3023", "name": "Plate 1 x 2", "colorId": "15", "colorName": "White", "colorHex": "#FFFFFF", "transparent": false, "rot": 0, "x": 6, "z": 18, "y": 4, "w": 1, "d": 2, "pose": {"x": -0.5, "y": 3.2, "z": -17, "h": 0.4, "turn": 0} },
+            { "partId": "3023-white", "partNumber": "3023", "name": "Plate 1 x 2", "colorId": "15", "colorName": "White", "colorHex": "#FFFFFF", "transparent": false, "rot": 0, "x": 9, "z": 18, "y": 4, "w": 1, "d": 2, "pose": {"x": 0.5, "y": 3.2, "z": -17, "h": 0.4, "turn": 0} },
+            { "partId": "4286-bright-light-orange", "partNumber": "4286", "name": "Brick Sloped 33° 3 x 1", "colorId": "191", "colorName": "Bright Light Orange", "colorHex": "#F8BB3D", "transparent": false, "rot": 0, "x": 6, "z": 20, "y": 4, "w": 1, "d": 3, "pose": {"x": -1.5, "y": 3.6, "z": -14.5, "h": 1.2, "turn": 2} },
+            { "partId": "4286-bright-light-orange", "partNumber": "4286", "name": "Brick Sloped 33° 3 x 1", "colorId": "191", "colorName": "Bright Light Orange", "colorHex": "#F8BB3D", "transparent": false, "rot": 0, "x": 9, "z": 20, "y": 4, "w": 1, "d": 3, "pose": {"x": 1.5, "y": 3.6, "z": -14.5, "h": 1.2, "turn": 2} },
+            { "partId": "4519-light-bluish-gray", "partNumber": "4519", "name": "Technic Axle 3", "colorId": "71", "colorName": "Light Bluish Gray", "colorHex": "#A0A5A9", "transparent": false, "rot": 1, "x": 6, "z": 23, "y": 4, "w": 3, "d": 1, "pose": {"x": 2.5, "y": 4.6, "z": -17, "h": 0.34, "turn": 1} },
+            { "partId": "32123b-yellow", "partNumber": "32123b", "name": "Technic Bush 1/2 Smooth with Axle Hole Semi-Reduced", "colorId": "14", "colorName": "Yellow", "colorHex": "#F2CD37", "transparent": false, "rot": 0, "x": 9, "z": 23, "y": 4, "w": 1, "d": 1, "pose": {"x": 2.5, "y": 4.6, "z": -17, "h": 0.8, "turn": 0, "w": 0.5, "d": 0.8} }
+          ]
+        },
+        {
+          "title": "Хаб и шкивы",
+          "hint": "Поставь хаб вдоль шасси и закрепи сверху две голубые дуги. Надень по шкиву на концы задней оси и ещё один на вал мотора.",
+          "photo": "photos/racing-step-5.jpg",
+          "add": [
+            { "partId": "19071-white", "partNumber": "19071", "name": "Hub, We-Do", "colorId": "15", "colorName": "White", "colorHex": "#FFFFFF", "transparent": false, "rot": 0, "x": 6, "z": 20, "y": 5, "w": 4, "d": 6, "pose": {"x": 0, "y": 3.8, "z": -8, "h": 2.4, "turn": 0} },
+            { "partId": "93273-medium-azure", "partNumber": "93273", "name": "Brick Curved 4 x 1 Double, No Studs", "colorId": "322", "colorName": "Medium Azure", "colorHex": "#36AEBF", "transparent": false, "rot": 1, "x": 6, "z": 21, "y": 6, "w": 4, "d": 1, "pose": {"x": -1.5, "y": 5.35, "z": -8, "h": 0.7, "turn": 0} },
+            { "partId": "93273-medium-azure", "partNumber": "93273", "name": "Brick Curved 4 x 1 Double, No Studs", "colorId": "322", "colorName": "Medium Azure", "colorHex": "#36AEBF", "transparent": false, "rot": 1, "x": 6, "z": 23, "y": 6, "w": 4, "d": 1, "pose": {"x": 1.5, "y": 5.35, "z": -8, "h": 0.7, "turn": 0} },
+            { "partId": "4185-trans-light-blue", "partNumber": "4185", "name": "Technic Wedge Belt Wheel [aka Pulley]", "colorId": "41", "colorName": "Trans-Light Blue", "colorHex": "#AEEFEC", "transparent": true, "rot": 0, "x": 7, "z": 18, "y": 5, "w": 2, "d": 2, "pose": {"x": 3.35, "y": 4.6, "z": -17, "h": 2.8, "turn": 0, "w": 0.7, "d": 2.8} },
+            { "partId": "4185-trans-light-blue", "partNumber": "4185", "name": "Technic Wedge Belt Wheel [aka Pulley]", "colorId": "41", "colorName": "Trans-Light Blue", "colorHex": "#AEEFEC", "transparent": true, "rot": 0, "x": 1, "z": 17, "y": 3, "w": 2, "d": 2, "pose": {"x": -3.35, "y": 2, "z": -12, "h": 2.8, "turn": 0, "w": 0.7, "d": 2.8} },
+            { "partId": "4185-trans-light-blue", "partNumber": "4185", "name": "Technic Wedge Belt Wheel [aka Pulley]", "colorId": "41", "colorName": "Trans-Light Blue", "colorHex": "#AEEFEC", "transparent": true, "rot": 0, "x": 11, "z": 17, "y": 3, "w": 2, "d": 2, "pose": {"x": 3.35, "y": 2, "z": -12, "h": 2.8, "turn": 0, "w": 0.7, "d": 2.8} }
+          ]
+        },
+        {
+          "title": "Сборка машины",
+          "hint": "Надень большие шины на белые диски и поставь их на заднюю ось. Собери передние колёса из шкивов и тонких шин, закрепи штифтами и полувтулками. Натяни ремень на шкивы мотора и задней оси.",
+          "photo": "photos/racing-step-6.jpg",
+          "add": [
+            { "partId": "56891-black", "partNumber": "56891", "name": "Tyre 37 x 18 R Balloon", "colorId": "0", "colorName": "Black", "colorHex": "#05131D", "transparent": false, "rot": 0, "x": 2, "z": 15, "y": 1, "w": 2, "d": 5, "pose": {"x": -4.85, "y": 2, "z": -12, "h": 4, "turn": 0, "w": 2.2, "d": 4, "innerRadius": 1.05} },
+            { "partId": "56891-black", "partNumber": "56891", "name": "Tyre 37 x 18 R Balloon", "colorId": "0", "colorName": "Black", "colorHex": "#05131D", "transparent": false, "rot": 0, "x": 12, "z": 15, "y": 1, "w": 2, "d": 5, "pose": {"x": 4.85, "y": 2, "z": -12, "h": 4, "turn": 0, "w": 2.2, "d": 4, "innerRadius": 1.05} },
+            { "partId": "55982-white", "partNumber": "55982", "name": "Wheel 18mm x 14mm with Axle Hole, Fake Bolts and Shallow Spokes", "colorId": "15", "colorName": "White", "colorHex": "#FFFFFF", "transparent": false, "rot": 0, "x": 2, "z": 18, "y": 2, "w": 2, "d": 2, "pose": {"x": -4.85, "y": 2, "z": -12, "h": 2.2, "turn": 0, "w": 1.9, "d": 2.2} },
+            { "partId": "55982-white", "partNumber": "55982", "name": "Wheel 18mm x 14mm with Axle Hole, Fake Bolts and Shallow Spokes", "colorId": "15", "colorName": "White", "colorHex": "#FFFFFF", "transparent": false, "rot": 0, "x": 12, "z": 18, "y": 2, "w": 2, "d": 2, "pose": {"x": 4.85, "y": 2, "z": -12, "h": 2.2, "turn": 0, "w": 1.9, "d": 2.2} },
+            { "partId": "4185-trans-light-blue", "partNumber": "4185", "name": "Technic Wedge Belt Wheel [aka Pulley]", "colorId": "41", "colorName": "Trans-Light Blue", "colorHex": "#AEEFEC", "transparent": true, "rot": 0, "x": 5, "z": 3, "y": 1, "w": 2, "d": 2, "pose": {"x": -1.35, "y": 2, "z": 6, "h": 3.4, "turn": 0, "w": 0.7, "d": 3.4} },
+            { "partId": "4185-trans-light-blue", "partNumber": "4185", "name": "Technic Wedge Belt Wheel [aka Pulley]", "colorId": "41", "colorName": "Trans-Light Blue", "colorHex": "#AEEFEC", "transparent": true, "rot": 0, "x": 9, "z": 3, "y": 1, "w": 2, "d": 2, "pose": {"x": 1.35, "y": 2, "z": 6, "h": 3.4, "turn": 0, "w": 0.7, "d": 3.4} },
+            { "partId": "2815-black", "partNumber": "2815", "name": "Technic Wedge Belt Wheel Tire", "colorId": "0", "colorName": "Black", "colorHex": "#05131D", "transparent": false, "rot": 0, "x": 5, "z": 3, "y": 2, "w": 2, "d": 2, "pose": {"x": -1.35, "y": 2, "z": 6, "h": 4, "turn": 0, "w": 0.7, "d": 4, "innerRadius": 1.65} },
+            { "partId": "2815-black", "partNumber": "2815", "name": "Technic Wedge Belt Wheel Tire", "colorId": "0", "colorName": "Black", "colorHex": "#05131D", "transparent": false, "rot": 0, "x": 9, "z": 3, "y": 2, "w": 2, "d": 2, "pose": {"x": 1.35, "y": 2, "z": 6, "h": 4, "turn": 0, "w": 0.7, "d": 4, "innerRadius": 1.65} },
+            { "partId": "32123b-yellow", "partNumber": "32123b", "name": "Technic Bush 1/2 Smooth with Axle Hole Semi-Reduced", "colorId": "14", "colorName": "Yellow", "colorHex": "#F2CD37", "transparent": false, "rot": 0, "x": 5, "z": 3, "y": 3, "w": 1, "d": 1, "pose": {"x": -1.95, "y": 2, "z": 6, "h": 0.8, "turn": 0, "w": 0.5, "d": 0.8} },
+            { "partId": "32123b-yellow", "partNumber": "32123b", "name": "Technic Bush 1/2 Smooth with Axle Hole Semi-Reduced", "colorId": "14", "colorName": "Yellow", "colorHex": "#F2CD37", "transparent": false, "rot": 0, "x": 9, "z": 3, "y": 3, "w": 1, "d": 1, "pose": {"x": 1.95, "y": 2, "z": 6, "h": 0.8, "turn": 0, "w": 0.5, "d": 0.8} },
+            { "partId": "3749-tan", "partNumber": "3749", "name": "Technic Axle Pin without Friction Ridges Lengthwise", "colorId": "19", "colorName": "Tan", "colorHex": "#E4CD9E", "transparent": false, "rot": 0, "x": 7, "z": 3, "y": 2, "w": 1, "d": 2, "pose": {"x": -1, "y": 2, "z": 6, "h": 0.34, "turn": 1} },
+            { "partId": "3749-tan", "partNumber": "3749", "name": "Technic Axle Pin without Friction Ridges Lengthwise", "colorId": "19", "colorName": "Tan", "colorHex": "#E4CD9E", "transparent": false, "rot": 0, "x": 8, "z": 3, "y": 2, "w": 1, "d": 2, "pose": {"x": 1, "y": 2, "z": 6, "h": 0.34, "turn": 3} },
+            { "partId": "85544-red", "partNumber": "85544", "name": "Technic Rubber Belt Medium [24mm ID] [Round Cross Section]", "colorId": "4", "colorName": "Red", "colorHex": "#C91A09", "transparent": false, "rot": 0, "x": 13, "z": 15, "y": 2, "w": 3, "d": 3, "pose": {"x": 3.35, "y": 3.3, "z": -14.5, "h": 5.2, "turn": 0, "w": 0.16, "d": 7.6, "radius": 1.3} }
           ]
         }
       ]

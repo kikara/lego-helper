@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -140,7 +140,7 @@ test('картотека: не меньше трёх моделей, уника�
   assert.ok(library.models.length >= 3, 'в картотеке должно быть минимум 3 модели');
   const ids = library.models.map((model) => model.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(ids, ['fox', 'robot', 'boat']);
+  assert.deepEqual(ids, ['fox', 'robot', 'boat', 'racing']);
   assert.equal(report.errors.length, 0);
 });
 
@@ -208,6 +208,37 @@ for (const expected of [
     assert.equal(audit.stepStuds.reduce((sum, value) => sum + value, 0), expected.studs);
   });
 }
+
+test('модель racing: урок 24, шесть шагов, детали набора 45300 и ассеты', () => {
+  const model = getModel('racing');
+  assert.ok(model, 'модель racing должна быть в JSON');
+  assert.equal(model.name, 'Гоночная машина');
+  assert.equal(model.grid.baseplate, false);
+  const result = validateModel(model);
+  assert.equal(result.ok, true, result.errors.join('\n'));
+  assert.deepEqual(
+    model.steps.map((step) => step.add.length),
+    [5, 9, 12, 8, 6, 13]
+  );
+  assert.equal(model.steps.length, 6);
+  assert.equal(countPieces(model), 53);
+  assert.ok(model.steps.every((step) => step.add.every((brick) => typeof brick.partId === 'string')));
+  assert.ok(existsSync(path.join(root, 'public', model.cover)), `обложка ${model.cover} должна существовать`);
+  let totalStuds = 0;
+  model.steps.forEach((step, stepIndex) => {
+    assert.ok(step.photo, `шаг ${stepIndex + 1}: фото из инструкции`);
+    assert.ok(existsSync(path.join(root, 'public', step.photo)), `фото ${step.photo} должно существовать`);
+    const summary = stepConnectionSummary(result.geometry, stepIndex);
+    assert.ok(summary.studs > 0, `шаг ${stepIndex + 1} должен содержать реальное соединение`);
+    totalStuds += summary.studs;
+    for (const detail of result.geometry.steps[stepIndex].bricks) {
+      if (detail.brick.y >= 2) {
+        assert.ok(detail.supportCells.length > 0, `шаг ${stepIndex + 1}: деталь без опоры`);
+      }
+    }
+  });
+  assert.equal(totalStuds, 148);
+});
 
 test('физические размеры: основа 0.4, кирпичик 1.2, уровни стыкуются без зазоров и пересечений', () => {
   assert.equal(BASE_HEIGHT, 0.4);
@@ -460,4 +491,56 @@ test('пример модели из документации (docs/example-mode
   const extended = clone(library);
   extended.models.push(example);
   assert.equal(validateLibrary(extended).ok, true);
+});
+
+test('без пластины: две опоры на столе, перемычка и расширенное поле', () => {
+  const model = miniModel();
+  model.grid = { width: 32, depth: 12, baseplate: false };
+  const leg = { x: 20, z: 2, w: 2, d: 2, y: 1, color: 'green' };
+  model.steps = [{ title: 'Ножки', add: [leg, { ...leg, x: 24 }] }];
+  assert.equal(validateModel(model).ok, true);
+  assert.equal(checkPlacement(model, 0, leg).code, 'overlap');
+  assert.equal(checkPlacement(model, 0, { ...leg, x: 30 }).ok, true);
+  const bridge = { ...leg, w: 6, y: 2 };
+  assert.equal(checkPlacement(model, 0, bridge).supportCells.length, 8);
+  assert.equal(placementFor(leg, model.grid).bottom, 0);
+  model.steps.push({ title: 'Перемычка', add: [bridge] });
+  assert.equal(validateModel(model).ok, true);
+  bridge.x = 0;
+  assert.equal(validateModel(model).ok, false);
+  assert.equal(checkPlacement(model, 0, { ...bridge, x: 8 }).code, 'no-support');
+});
+
+
+test('racing: рамка под балками, скосы симметричны, колёса на осях', () => {
+  const model = getModel('racing');
+  const { placements } = validateModel(model).geometry;
+  const parts = (number) => placements.filter(({ brick }) => brick.partNumber === number)
+    .map(({ brick }) => placementFor(brick, model.grid));
+  const [frame] = parts('64799');
+  const [left, right] = parts('3665');
+  for (const beam of parts('3703')) {
+    assert.equal(frame.top, beam.bottom);
+    assert.equal(frame.cz - frame.d / 2, beam.cz - beam.d / 2);
+    assert.equal(left.top, beam.top);
+  }
+  assert.equal(left.cx, -right.cx);
+  assert.equal(left.cz, right.cz);
+  assert.equal(left.cz + left.d / 2, frame.cz + frame.d / 2 + 1);
+  assert.equal(left.bottom, frame.top);
+  const centers = (number) => parts(number).map(({ cx, cy, cz }) => [cx, cy, cz]);
+  assert.deepEqual(centers('56891'), centers('55982'));
+  assert.deepEqual(centers('2815'), centers('4185').slice(-2));
+  const [axle] = parts('3706');
+  const rearBeams = parts('3895');
+  assert.equal(rearBeams.length, 2);
+  for (const beam of rearBeams) {
+    assert.equal(beam.d, 12);
+    assert.equal(beam.cz + beam.d / 2 - axle.cz, 7);
+    assert.equal(beam.cy, axle.cy);
+  }
+  for (const wheel of parts('56891')) {
+    assert.equal(wheel.cy, axle.cy);
+    assert.equal(wheel.cz, axle.cz);
+  }
 });

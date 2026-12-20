@@ -44,7 +44,7 @@ export const DIFFICULTIES = {
   hard: { name: 'Для мастеров', stars: 3 }
 };
 
-export const MAX_GRID = 16;
+export const MAX_GRID = 48;
 export const MIN_GRID = 4;
 
 /** Слой 0 — тонкая пластина-основа, остальные кирпичики имеют высоту 1. */
@@ -84,6 +84,8 @@ export function normalizeBrick(raw) {
     d: raw.d
   };
   if (raw.kind !== 'base' && raw.partId !== undefined) {
+    // Физическая посадка в 3D задаётся отдельно от клеток редактора.
+    if (raw.pose) normalized.pose = raw.pose;
     normalized.partId = raw.partId;
     normalized.partNumber = raw.partNumber;
     normalized.name = raw.name;
@@ -104,6 +106,11 @@ export function normalizeBrick(raw) {
  */
 function inventoryPartErrors(raw, brick) {
   const errors = [];
+  if (raw.pose !== undefined) {
+    const { x, y, z, h, w = 1, d = 1, turn } = raw.pose || {};
+    if (![x, y, z, h, w, d].every(Number.isFinite) || Math.min(h, w, d) <= 0 ||
+        ![0, 1, 2, 3].includes(turn)) errors.push('Некорректная посадка детали в 3D.');
+  }
   const partId = raw.partId;
   if (typeof partId !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(partId)) {
     errors.push('partId детали 45300 — строчные латинские буквы, цифры и дефис.');
@@ -144,6 +151,15 @@ function inventoryPartErrors(raw, brick) {
   if (!def) {
     errors.push(`для детали ${lot.partNumber} не задана геометрия в part-geometry.js.`);
   } else {
+    if (raw.pose) {
+      const { w, d, h, radius, innerRadius } = raw.pose;
+      if (['belt', 'wheel', 'tire', 'pulley', 'bush', 'connector'].includes(def.shape) &&
+          (!Number.isFinite(w) || !Number.isFinite(d))) errors.push('Укажи ширину и глубину детали в 3D.');
+      if (def.shape === 'tire' && !(Number.isFinite(innerRadius) && innerRadius > 0 && innerRadius < h / 2))
+        errors.push('Некорректный внутренний радиус шины.');
+      if (def.shape === 'belt' && !(Number.isFinite(radius) && radius > 0 && radius * 2 < Math.min(h, d)))
+        errors.push('Некорректный радиус изгиба ремня.');
+    }
     const rot = Number.isInteger(raw.rot) ? raw.rot : 0;
     const expected = footprintForRotation(def, rot);
     if (brick.w !== expected.w || brick.d !== expected.d) {
@@ -190,6 +206,7 @@ export function checkPlacement(model, stepIndex, rawBrick) {
     return { ok: false, code: 'bad-step', message: 'Такого шага нет.' };
   }
   if (brick.kind === 'base') {
+    if (grid.baseplate === false) return { ok: false, code: 'no-baseplate', message: 'Выбран режим без основы.' };
     if (isInventoryPart(rawBrick)) {
       return { ok: false, code: 'bad-part', message: 'Основа не может быть деталью набора 45300.' };
     }
@@ -236,7 +253,7 @@ export function checkPlacement(model, stepIndex, rawBrick) {
     return { ok: false, code: 'too-low', message: 'Кирпичик ставится на уровень 1 или выше — прямо на основу или другой кирпичик.' };
   }
   if (brick.x < 0 || brick.z < 0 || brick.x + brick.w > width || brick.z + brick.d > depth) {
-    return { ok: false, code: 'out-of-bounds', message: 'Деталь не помещается на основу — сдвинь её ближе к центру.' };
+    return { ok: false, code: 'out-of-bounds', message: grid.baseplate === false ? 'Расширь поле или сдвинь деталь ближе к центру.' : 'Деталь не помещается на основу — сдвинь её ближе к центру.' };
   }
 
   const cells = brickCells(brick);
@@ -262,7 +279,7 @@ export function checkPlacement(model, stepIndex, rawBrick) {
     for (const cell of brickCells(placed)) supportTops.add(cellKey(cell.x, cell.z));
   }
   const supportCells = cells.filter((cell) => supportTops.has(cellKey(cell.x, cell.z)));
-  if (supportCells.length === 0) {
+  if (supportCells.length === 0 && !(grid.baseplate === false && brick.y === 1)) {
     return {
       ok: false,
       code: 'no-support',
@@ -306,6 +323,7 @@ export function validateModel(model) {
   }
 
   const grid = model.grid;
+  const free = grid?.baseplate === false;
   const gridOk =
     grid &&
     isInt(grid.width) &&
@@ -398,6 +416,7 @@ export function validateModel(model) {
       }
 
       if (brick.kind === 'base') {
+        if (free) push(`${where}: в режиме без основы пластина base недопустима.`);
         if (baseSeen) push(`${where}: в модели может быть только одна основа.`);
         baseSeen = true;
         if (stepIndex !== 0) push(`${where}: основа должна быть в шаге 1.`);
@@ -446,7 +465,7 @@ export function validateModel(model) {
           }
         }
       }
-      if (brick.kind === 'brick' && supportCells.length === 0) {
+      if (brick.kind === 'brick' && supportCells.length === 0 && !(free && brick.y === 1)) {
         push(`${where}: нет реального соединения — под деталью нет штырьков-опор на уровне ${brick.y}.`);
       }
       if (brick.kind === 'brick' && supportCells.length > 0) stepConnections += 1;
@@ -466,17 +485,17 @@ export function validateModel(model) {
       totalPieces += 1;
     });
 
-    if (!stepConnectionDetails.some((detail) => detail.kind === 'brick' && detail.count > 0)) {
+    if (!free && !stepConnectionDetails.some((detail) => detail.kind === 'brick' && detail.count > 0)) {
       push(`${prefix}: на этом шаге нет ни одного реального соединения штырьков.`);
     }
     // Для первого шага соединение обязательно должно быть между деталями этого шага.
-    if (stepIndex === 0 && stepConnectionDetails.filter((detail) => detail.kind === 'brick' && detail.count > 0).length === 0) {
+    if (!free && stepIndex === 0 && stepConnectionDetails.filter((detail) => detail.kind === 'brick' && detail.count > 0).length === 0) {
       push('Шаг 1: первый кирпичик должен прикрепиться к основе — покажи реальное соединение.');
     }
     stepGeometries.push({ connections: stepConnectionDetails, bricks: stepBrickDetails, addedCount: step.add.length });
   });
 
-  if (!baseSeen) push('В модели нет основы (kind: «base») — она нужна для первого шага.');
+  if (!free && !baseSeen) push('В модели нет основы (kind: «base») — она нужна для первого шага.');
   if (!baseInFirstStep && baseSeen) push('Основа должна быть первой деталью в add шага 1.');
 
   if (errors.length > 0) {

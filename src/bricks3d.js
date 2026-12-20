@@ -23,9 +23,19 @@ export const CUE_COLORS = {
  * Слой 0 — тонкая основа, кирпичик уровня 1 стоит прямо на ней.
  */
 export function placementFor(brick, grid) {
+  // Центр относительно середины поля, размеры в шагах шипов.
+  if (brick.pose) {
+    const { x, y, z, h, turn, w, d } = brick.pose;
+    const def = getPartGeometry(brick.partNumber);
+    return {
+      cx: x, cy: y, cz: z, h, bottom: y - h / 2, top: y + h / 2, isBase: false,
+      w: w ?? (turn % 2 ? def.d : def.w),
+      d: d ?? (turn % 2 ? def.w : def.d)
+    };
+  }
   const isBase = brick.kind === 'base';
   const h = isBase ? BASE_HEIGHT : BRICK_HEIGHT;
-  const bottom = isBase ? 0 : BASE_HEIGHT + (brick.y - 1) * BRICK_HEIGHT;
+  const bottom = isBase ? 0 : (grid.baseplate === false ? 0 : BASE_HEIGHT) + (brick.y - 1) * BRICK_HEIGHT;
   return {
     w: brick.w,
     d: brick.d,
@@ -236,7 +246,7 @@ export class BrickFactory {
     const group = new THREE.Group();
     group.name = `part-${brick.partNumber}-${brick.colorName || brick.colorId || ''}`;
     group.position.set(p.cx, p.cy, p.cz);
-    group.rotation.y = ((Number.isInteger(brick.rot) ? brick.rot : 0) % 4) * (Math.PI / 2);
+    group.rotation.y = ((brick.pose?.turn ?? brick.rot ?? 0) % 4) * (Math.PI / 2);
     if (!def) {
       // Без описания геометрии показываем хотя бы цветной параллелепипед.
       const body = new THREE.Mesh(
@@ -256,8 +266,8 @@ export class BrickFactory {
       cache: this.partGeometryCache
     });
     if (variant === 'ghost') {
-      const vh = Math.max(0.16, partHeight(def) * p.h);
-      const edges = new THREE.LineSegments(this.edgeGeometry(def.w, vh, def.d), this.materials.ghostEdge);
+      const vh = brick.pose ? p.h : Math.max(0.16, partHeight(def) * p.h);
+      const edges = new THREE.LineSegments(this.edgeGeometry(brick.pose?.w ?? def.w, vh, brick.pose?.d ?? def.d), this.materials.ghostEdge);
       edges.position.y = -p.h / 2 + vh / 2;
       edges.renderOrder = 3;
       group.add(edges);
@@ -288,7 +298,7 @@ export class BrickFactory {
 
     // Подсветка штырьков, с которыми произойдёт соединение.
     const rings = [];
-    for (const cell of supportCells) {
+    for (const cell of brick.pose ? [] : supportCells) {
       const ring = new THREE.Mesh(this.ringGeometry, this.materials.ring);
       ring.rotation.x = Math.PI / 2;
       const c = cellCenterWorld(cell.x, cell.z, grid, p.bottom + 0.035);
@@ -416,7 +426,7 @@ export function modelFitPoints(model, geometry, { upToStep = Infinity, headroom 
   for (const item of geometry.placements) {
     if (item.stepIndex > upToStep) continue;
     const p = placementFor(item.brick, model.grid);
-    const visualHeight = item.brick.partId
+    const visualHeight = item.brick.partId && !item.brick.pose
       ? Math.max(p.h + STUD_HEIGHT, partVisualHeight(item.brick))
       : p.h + STUD_HEIGHT;
     const top = p.bottom + visualHeight;
@@ -437,7 +447,8 @@ export function modelFitPoints(model, geometry, { upToStep = Infinity, headroom 
     points.push(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 2, 1));
   }
   const targetY = (minY + maxY + headroom) / 2 - 0.08;
-  return { points, targetY };
+  const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+  return { points, targetY, targetX: center.x, targetZ: center.z };
 }
 
 /**
@@ -469,7 +480,7 @@ export function frameCamera(
   const upVector = new THREE.Vector3();
 
   const fitForTarget = (targetValue) => {
-    const aim = new THREE.Vector3(0, targetValue, 0);
+    const aim = new THREE.Vector3(fit.targetX ?? 0, targetValue, fit.targetZ ?? 0);
     const evaluate = (distance) => {
       camera.position.copy(aim).addScaledVector(dir, distance);
       camera.lookAt(aim);
@@ -483,7 +494,7 @@ export function frameCamera(
       return maxRatio;
     };
     let low = 4;
-    let high = 160;
+    let high = 400;
     for (let i = 0; i < 25; i += 1) {
       const mid = (low + high) / 2;
       if (evaluate(mid) > 1) low = mid;
@@ -520,11 +531,11 @@ export function frameCamera(
     fitResult = fitForTarget(currentTargetY);
   }
 
-  const target = new THREE.Vector3(0, currentTargetY, 0);
+  const target = new THREE.Vector3(fit.targetX ?? 0, currentTargetY, fit.targetZ ?? 0);
   const distance = fitResult.distance;
   camera.position.copy(target).addScaledVector(dir, distance);
-  camera.near = Math.max(0.1, distance - 32);
-  camera.far = distance + 70;
+  camera.near = 0.1;
+  camera.far = Math.max(400, distance + 70);
   camera.lookAt(target);
   camera.updateMatrixWorld();
   camera.updateProjectionMatrix();

@@ -170,7 +170,7 @@ export function createCatalogController(container, ctx) {
             <span class="how-number">1</span>
             <span class="how-icon how-icon--yellow">${icon('book')}</span>
             <h3>Выбери модель</h3>
-            <p>В картотеке — лисичка, робот-садовник и кораблик. Нажми на карточку, и откроется первый шаг.</p>
+            <p>В картотеке — лисичка, робот-садовник, кораблик и гоночная машина. Нажми на карточку, и откроется первый шаг.</p>
           </li>
           <li class="how-card">
             <span class="how-number">2</span>

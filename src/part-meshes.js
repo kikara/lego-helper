@@ -39,7 +39,7 @@ function createShapeFromXZ(points) {
 export function buildInventoryPart(factory, group, brick, def, { placement, logicalH, variant = 'solid', cache }) {
   const isGhost = variant === 'ghost';
   const baseY = -logicalH / 2;
-  const vh = Math.max(0.16, partHeight(def) * logicalH);
+  const vh = brick.pose ? logicalH : Math.max(0.16, partHeight(def) * logicalH);
   const w = def.w;
   const d = def.d;
   const transparent = Boolean(brick.transparent);
@@ -225,10 +225,13 @@ export function buildInventoryPart(factory, group, brick, def, { placement, logi
         if (shape === 'slope') {
           s.moveTo(-half, 0);
           s.lineTo(half, 0);
+          s.lineTo(half, 0.19);
+          s.lineTo(-half + 0.96, vh);
           s.lineTo(-half, vh);
         } else {
           s.moveTo(-half, 0);
-          s.lineTo(half, vh * 0.42);
+          s.lineTo(-half + 0.96, 0);
+          s.lineTo(half, vh * 0.82);
           s.lineTo(half, vh);
           s.lineTo(-half, vh);
         }
@@ -281,7 +284,7 @@ export function buildInventoryPart(factory, group, brick, def, { placement, logi
     mesh(isBeam ? roundedGeom(w, vh, d, 0.14) : boxGeom(w, vh, d), partMat, 0, baseY + vh / 2, 0);
     if (!isBeam) addStuds(gridPositions());
     const holes = def.holes || Math.max(1, Math.round(d - 1));
-    const positions = holePositions(d, holes);
+    const positions = holePositions(d - 1, holes);
     for (const { b } of positions) {
       for (const side of [-1, 1]) {
         mesh(
@@ -303,9 +306,10 @@ export function buildInventoryPart(factory, group, brick, def, { placement, logi
   }
 
   if (shape === 'technic-plate') {
+    if (brick.pose) addStuds(gridPositions());
     mesh(boxGeom(w, vh, d), partMat, 0, baseY + vh / 2, 0);
     const holes = def.holes || Math.max(1, Math.round(d - 1));
-    const positions = holePositions(d, holes);
+    const positions = holePositions(d - 1, holes);
     for (const { b } of positions) {
       mesh(cylinderGeom(0.25, 0.25, 0.035, 18), darkMat, 0, baseY + vh + 0.008, b);
       mesh(torusGeom(0.25, 0.035, 6, 20), partMat, 0, baseY + vh + 0.015, b, Math.PI / 2, 0, 0);
@@ -326,6 +330,13 @@ export function buildInventoryPart(factory, group, brick, def, { placement, logi
     for (let i = 0; i < w; i += 1) {
       mesh(cylinderGeom(0.23, 0.23, 0.035, 18), darkMat, i - (w - 1) / 2, baseY + armH + 0.012, (d - 1) / 2);
     }
+    return;
+  }
+
+  // Поперечные соединения Technic. Центр детали совпадает с осью.
+  if (brick.pose && (shape === 'bush' || shape === 'connector')) {
+    const length = brick.pose.w;
+    mesh(cylinderGeom(vh / 2, vh / 2, length, 28), partMat, 0, 0, 0, 0, 0, Math.PI / 2);
     return;
   }
 
@@ -437,6 +448,47 @@ export function buildInventoryPart(factory, group, brick, def, { placement, logi
       const z = -d / 2 + 0.25 + (i * (d - 0.5)) / Math.max(1, rings - 1);
       mesh(torusGeom(0.34, 0.06, 7, 22), partMat, 0, centerY, z);
     }
+    return;
+  }
+
+  if (brick.pose && shape === 'belt') {
+    // Две прямые касательные и две полуокружности в плоскости шкивов.
+    const radius = brick.pose.radius;
+    const dy = vh / 2 - radius;
+    const dz = brick.pose.d / 2 - radius;
+    const angle = Math.atan2(dy, -dz);
+    const points = [];
+    for (const sign of [1, -1]) {
+      const start = angle + (sign === 1 ? -1 : 1) * Math.PI / 2;
+      for (let i = 0; i <= 32; i++) {
+        const a = start + i * Math.PI / 32;
+        points.push(new THREE.Vector3(0, sign * dy + radius * Math.sin(a), -sign * dz + radius * Math.cos(a)));
+      }
+    }
+    const path = new THREE.CatmullRomCurve3(points, true);
+    mesh(geom(`belt:${dy}:${dz}:${radius}`, () => new THREE.TubeGeometry(path, 160, 0.075, 8, true)), partMat);
+    return;
+  }
+
+  if (brick.pose && ['wheel', 'tire', 'pulley'].includes(shape)) {
+    const radius = vh / 2;
+    const width = brick.pose.w;
+    if (shape === 'tire') {
+      const tube = radius - brick.pose.innerRadius;
+      const tire = mesh(torusGeom(radius - tube / 2, tube / 2, 20, 56), partMat, 0, 0, 0, 0, Math.PI / 2);
+      tire.scale.z = width / tube;
+      return;
+    }
+    const pulley = shape === 'pulley';
+    const disk = (r, length, x, material) =>
+      mesh(cylinderGeom(r, r, length, 48), material, x, 0, 0, 0, 0, Math.PI / 2);
+    disk(pulley ? radius - 0.15 : radius, width, 0, partMat);
+    for (const side of [-1, 1]) {
+      const x = side * (width / 2 - 0.06);
+      if (pulley) disk(radius, 0.12, x, partMat);
+      else mesh(torusGeom(radius * 0.78, 0.12, 12, 36), partMat, x, 0, 0, 0, Math.PI / 2);
+    }
+    disk(0.23, width + 0.02, 0, darkMat);
     return;
   }
 
@@ -665,8 +717,24 @@ export function buildInventoryPart(factory, group, brick, def, { placement, logi
   }
 
   if (shape === 'electronic-hub' || shape === 'electronic-motor' || shape === 'electronic-sensor') {
-    const bodyH = shape === 'electronic-hub' ? vh * 0.92 : vh * 0.88;
-    mesh(roundedGeom(w, bodyH, d, shape === 'electronic-hub' ? 0.24 : 0.18), partMat, 0, baseY + bodyH / 2, 0);
+    const bodyH = brick.pose ? vh : shape === 'electronic-hub' ? vh * 0.92 : vh * 0.88;
+    if (brick.pose && shape === 'electronic-hub') {
+      mesh(roundedGeom(w, vh - 0.65, d, 0.15), accentMat(FIXED.gray), 0, baseY + (vh - 0.65) / 2);
+      mesh(roundedGeom(w, 0.65, d, 0.24), partMat, 0, baseY + vh - 0.325);
+      addStuds(gridPositions().filter(({ x, z }) => Math.abs(x) < 1 && Math.abs(z) <= 1.5));
+      for (const side of [-1, 1]) {
+        for (const z of [-2, -1, 0, 1]) {
+          mesh(cylinderGeom(0.22, 0.22, 0.04, 20), darkMat, side * w / 2, -0.15, z, 0, 0, Math.PI / 2);
+        }
+      }
+    } else if (brick.pose && shape === 'electronic-motor') {
+      mesh(roundedGeom(w, vh, d / 2, 0.36), partMat, 0, 0, -d / 4);
+      mesh(roundedGeom(w, vh, d / 2, 0.36), accentMat(FIXED.gray), 0, 0, d / 4);
+      addStuds(gridPositions().filter(({ z }) => z > 0), accentMat(FIXED.gray));
+    } else {
+      mesh(roundedGeom(w, bodyH, d, shape === 'electronic-hub' ? 0.24 : 0.18), partMat, 0, baseY + bodyH / 2, 0);
+      if (brick.pose) addStuds(gridPositions().filter(({ z }) => Math.abs(z) < 1));
+    }
     const dark = darkMat;
     if (shape === 'electronic-hub') {
       // Верхняя панель и порты смарт-хаба.
